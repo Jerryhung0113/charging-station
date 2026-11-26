@@ -1,0 +1,4480 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☕ 德典紓壓充電站</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Meta Threads 官方內嵌引擎 -->
+  <script async src="https://www.threads.com/embed.js"></script>
+
+<style>
+    :root {
+      --neogence-blue: #00a0e9;
+      --neogence-dark: #0077b6;
+      --neogence-light: #e6f7ff;
+      --text-main: #2b2d42;
+      --text-sub: #5c677d;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      position: relative;
+      background: linear-gradient(135deg, #f0f7fc 0%, #e1effa 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    /* 每日美景桌布 (有網址時才顯示) */
+    .bg-wallpaper-layer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out, background-image 0.5s ease;
+    }
+
+    .bg-wallpaper-layer.has-image {
+      opacity: 1;
+    }
+
+    .bg-overlay-layer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.15) 100%);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .bg-overlay-layer.has-image {
+      opacity: 1;
+    }
+
+    /* 【純享美景模式】隱藏所有內容與遮罩 */
+    body.zen-wallpaper-mode .bg-overlay-layer {
+      opacity: 0 !important;
+    }
+
+    body.zen-wallpaper-mode #mainAppContent {
+      opacity: 0 !important;
+      transform: translateY(20px) scale(0.98);
+      pointer-events: none !important;
+    }
+
+    body.zen-wallpaper-mode #zenModeBar {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transform: translateY(0);
+    }
+
+    #mainAppContent {
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .zen-mode-bar {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1050;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(15px);
+      transition: all 0.35s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zen-location-badge {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-exit-zen {
+      background: #ffffff;
+      color: var(--neogence-dark);
+      border: none;
+      border-radius: 30px;
+      padding: 8px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-exit-zen:hover {
+      background: var(--neogence-light);
+      color: var(--neogence-blue);
+      transform: scale(1.05);
+    }
+
+    .container-box {
+      max-width: 1120px;
+      margin: 0 auto;
+      transition: max-width 0.4s ease;
+    }
+
+    .header-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 26px;
+      padding: 16px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      margin-top: 10px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    /* 🕔 左側下班倒數 */
+    .off-work-countdown {
+      position: absolute;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      padding: 9px 15px;
+      border-radius: 14px;
+
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+
+      color: #64748b;
+      font-size: 0.88rem;
+      font-weight: 700;
+
+      white-space: nowrap;
+    }
+
+    /* 倒數時間 */
+    #offWorkCountdown {
+      color: #ef4444;
+
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+
+      letter-spacing: 0.06em;
+      margin-left: 2px;
+    }
+
+    /* 頂部 Header 對齊與充能圖示 (閃電 & 電池) */
+    .header-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+
+    .energy-icon-box {
+      width: 52px;
+      height: 52px;
+      background: #030712;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.8), 0 4px 10px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+      font-size: 1.8rem;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .energy-icon-box:hover {
+      transform: scale(1.15);
+    }
+
+    .energy-icon-box:active {
+      transform: scale(0.92);
+    }
+
+    /* 左側閃電專屬 */
+    .lightning-box {
+      border-color: #f59e0b;
+      color: #fbbf24;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4), inset 0 0 8px rgba(245, 158, 11, 0.2);
+      animation: lightningPulse 2s infinite alternate ease-in-out;
+    }
+
+    @keyframes lightningPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 3px #fbbf24); }
+      100% { transform: scale(1.06); filter: drop-shadow(0 0 10px #f59e0b); }
+    }
+
+    /* 右側 5 格科技充能電池 (真實發光電量槽，絕不缺失消失) */
+    .battery-box {
+      border-color: #334155;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .battery-shell {
+      width: 32px;
+      height: 18px;
+      border: 2.5px solid #64748b;
+      border-radius: 4px;
+      position: relative;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      background: #090d16;
+      transition: all 0.3s ease;
+    }
+
+    /* 電池正極突起小頭 */
+    .battery-shell::after {
+      content: '';
+      position: absolute;
+      right: -5.5px;
+      top: 3.5px;
+      width: 3.5px;
+      height: 6px;
+      background: #64748b;
+      border-radius: 0 2px 2px 0;
+      transition: all 0.3s ease;
+    }
+
+    .battery-bar {
+      height: 100%;
+      width: 0%;
+      background: #475569;
+      border-radius: 2px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* 20% 電量: 亮橘紅 */
+    .battery-box.charging-1 { border-color: #f97316; box-shadow: 0 0 14px rgba(249, 115, 22, 0.5); }
+    .battery-box.charging-1 .battery-shell { border-color: #fb923c; }
+    .battery-box.charging-1 .battery-shell::after { background: #fb923c; }
+    .battery-box.charging-1 .battery-bar { width: 22%; background: #f97316; box-shadow: 0 0 8px #f97316; }
+
+    /* 40% 電量: 明黃 */
+    .battery-box.charging-2 { border-color: #eab308; box-shadow: 0 0 14px rgba(234, 179, 8, 0.5); }
+    .battery-box.charging-2 .battery-shell { border-color: #facc15; }
+    .battery-box.charging-2 .battery-shell::after { background: #facc15; }
+    .battery-box.charging-2 .battery-bar { width: 44%; background: #eab308; box-shadow: 0 0 8px #eab308; }
+
+    /* 60% 電量: 翠綠 */
+    .battery-box.charging-3 { border-color: #10b981; box-shadow: 0 0 16px rgba(16, 185, 129, 0.6); }
+    .battery-box.charging-3 .battery-shell { border-color: #34d399; }
+    .battery-box.charging-3 .battery-shell::after { background: #34d399; }
+    .battery-box.charging-3 .battery-bar { width: 66%; background: #10b981; box-shadow: 0 0 10px #10b981; }
+
+    /* 80% 電量: 亮青藍 */
+    .battery-box.charging-4 { border-color: #06b6d4; box-shadow: 0 0 18px rgba(6, 182, 212, 0.7); }
+    .battery-box.charging-4 .battery-shell { border-color: #22d3ee; }
+    .battery-box.charging-4 .battery-shell::after { background: #22d3ee; }
+    .battery-box.charging-4 .battery-bar { width: 85%; background: #00f2fe; box-shadow: 0 0 12px #00f2fe; }
+
+    /* 100% 滿電大爆發: 霓虹滿格金綠 */
+    .battery-box.charged-full {
+      border-color: #22c55e;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.95);
+      animation: batteryFullPulse 0.6s infinite alternate ease-in-out;
+    }
+    .battery-box.charged-full .battery-shell { border-color: #4ade80; }
+    .battery-box.charged-full .battery-shell::after { background: #4ade80; }
+    .battery-box.charged-full .battery-bar { width: 100%; background: #22c55e; box-shadow: 0 0 14px #22c55e; }
+
+    @keyframes batteryFullPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 4px #4ade80); }
+      100% { transform: scale(1.15); filter: drop-shadow(0 0 15px #22c55e); }
+    }
+
+    /* 全螢幕雷擊白光閃爍層 */
+    .lightning-flash-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 99999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.05s ease;
+    }
+
+    .lightning-flash-overlay.flash {
+      animation: lightningStrobe 0.4s ease-out forwards;
+    }
+
+    @keyframes lightningStrobe {
+      0% { opacity: 0; }
+      15% { opacity: 0.9; }
+      30% { opacity: 0.2; }
+      45% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* 畫面劇烈雷擊震動動效 */
+    body.thunder-shaking #mainAppContent {
+      animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0) rotate(-0.5deg); }
+      20%, 80% { transform: translate3d(6px, -4px, 0) rotate(0.8deg); }
+      30%, 50%, 70% { transform: translate3d(-8px, 6px, 0) rotate(-1deg); }
+      40%, 60% { transform: translate3d(8px, -6px, 0) rotate(1deg); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    }
+
+    /* LED 點陣發光跑馬燈看板 (字體極致清晰 + 點陣底板 + 精準微光) */
+    .led-board {
+      display: inline-flex;
+      flex-direction: column;
+      background: #030712;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.18) 18%, transparent 19%);
+      background-size: 5px 5px;
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      padding: 6px 18px;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.9), 0 4px 14px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    /* 上下 LED 藍色燈珠裝飾條 */
+    .led-dot-bar {
+      height: 6px;
+      width: 100%;
+      background-image: radial-gradient(circle, #00f2fe 50%, transparent 60%);
+      background-size: 8px 6px;
+      opacity: 0.9;
+      margin: 2px 0;
+    }
+
+    .led-text {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      font-size: 1.95rem;
+      font-weight: 900;
+      line-height: 1.25;
+      display: inline-flex;
+      gap: 3px;
+      letter-spacing: 0.05em;
+      padding: 0 4px;
+    }
+
+    /* 精準收斂發光 (字體清晰銳利，無厚重光暈) */
+    .led-c1 { color: #00f2fe; text-shadow: 0 0 3px #00c6ff, 0 1px 2px rgba(0,0,0,0.8); } /* 德典: 亮青 */
+    .led-c2 { color: #10b981; text-shadow: 0 0 3px #059669, 0 1px 2px rgba(0,0,0,0.8); } /* 紓: 翠綠 */
+    .led-c3 { color: #facc15; text-shadow: 0 0 3px #ca8a04, 0 1px 2px rgba(0,0,0,0.8); } /* 壓: 亮黃 */
+    .led-c4 { color: #fb923c; text-shadow: 0 0 3px #ea580c, 0 1px 2px rgba(0,0,0,0.8); } /* 充: 炫橘 */
+    .led-c5 { color: #f43f5e; text-shadow: 0 0 3px #e11d48, 0 1px 2px rgba(0,0,0,0.8); } /* 電: 桃紅 */
+    .led-c6 { color: #c084fc; text-shadow: 0 0 3px #9333ea, 0 1px 2px rgba(0,0,0,0.8); } /* 站: 亮紫 */
+
+    .sub-title {
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .date-navigator {
+      background: #ffffff;
+      border-radius: 30px;
+      padding: 3px 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      gap: 2px;
+    }
+
+    .nav-arrow-btn {
+      border: none;
+      background: transparent;
+      color: var(--neogence-dark);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-arrow-btn:hover:not(:disabled) {
+      background: var(--neogence-light);
+      color: var(--neogence-blue);
+    }
+
+    .nav-arrow-btn:disabled {
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .date-input-custom {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      padding: 2px 4px;
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .btn-food-wheel {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border: none;
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-food-wheel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.5);
+      color: #ffffff;
+    }
+
+
+    /* 美食轉盤 Modal 樣式 (維持暗黑底板，字體換成清爽純淨明亮白字) */
+    .food-display-box {
+      background: #0b1329;
+      border: 2px solid #1e293b;
+      border-radius: 20px;
+      padding: 24px 16px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.8), 0 4px 14px rgba(0,0,0,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .food-result-name {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      transition: all 0.2s ease;
+      white-space: pre-line;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .btn-spin-food {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 32px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-spin-food:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(234, 88, 12, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-spin-food:active {
+      transform: scale(0.95);
+    }
+
+    .btn-submit-post {
+      background: linear-gradient(135deg, #00a0e9, #0077b6);
+      color: #ffffff;
+      border: none;
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 12px rgba(0, 160, 233, 0.3);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-submit-post:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 160, 233, 0.4);
+      color: #ffffff;
+    }
+
+    .btn-zen-mode {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .btn-zen-mode:hover {
+      background: #f1f5f9;
+      color: var(--neogence-blue);
+      border-color: #cbd5e1;
+    }
+
+    .location-badge {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-glass {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .card-glass:hover {
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+
+    .badge-pill {
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .badge-fact {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-weight: 700;
+    }
+
+    .badge-featured {
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      color: #2e7d32;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+
+    .badge-quote {
+      background-color: var(--neogence-light);
+      color: var(--neogence-blue);
+      border: 1px solid rgba(0, 160, 233, 0.2);
+    }
+
+    .content-en {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: pre-line;
+    }
+
+    .content-zh {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    .fact-section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .fact-section-body {
+      font-size: 0.98rem;
+      line-height: 1.7;
+      color: #475569;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .author-tag {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--neogence-blue);
+    }
+
+    /* Threads 風格按讚愛心按鈕 */
+    .like-btn {
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      background: rgba(255, 255, 255, 0.85);
+      color: #64748b;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .like-btn .heart-icon {
+      font-size: 0.95rem;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+      display: inline-block;
+    }
+
+    .like-btn:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+      transform: scale(1.05);
+    }
+
+    .like-btn:hover .heart-icon {
+      transform: scale(1.15);
+      color: #ff3040;
+    }
+
+    /* Threads 點讚後的亮紅實心愛心與彈跳動效 */
+    .like-btn.liked {
+      background: rgba(255, 241, 242, 0.95);
+      border-color: #fecdd3;
+      color: #ff3040;
+    }
+
+    .like-btn.liked .heart-icon {
+      color: #ff3040;
+      animation: threadsHeartPop 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards;
+    }
+
+    @keyframes threadsHeartPop {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.45) rotate(-10deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .copy-btn {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--neogence-blue);
+      border-color: var(--neogence-blue);
+      color: #ffffff;
+    }
+
+    .footer-box {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 30px;
+      display: inline-block;
+      padding: 8px 24px;
+      color: #475569;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================
+     * 🧭 頂部雙主分頁切換器 (⚡ 每日充電站 / 💬 同事社群牆)
+     * ========================================== */
+    .main-nav-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 99px;
+      border: 1px solid #e2e8f0;
+      gap: 6px;
+      margin-top: 12px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .main-nav-tab-btn {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 8px 22px;
+      border-radius: 99px;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .main-nav-tab-btn:hover {
+      color: #0f172a;
+    }
+
+    .main-nav-tab-btn.active {
+      background: linear-gradient(135deg, #00a0e9, #0077b6);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 160, 233, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .social-count-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: inherit;
+      font-size: 0.76rem;
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-weight: 800;
+    }
+
+    .main-nav-tab-btn:not(.active) .social-count-badge {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    /* ==========================================
+     * 💬 同事社群牆 (明亮毛玻璃風格)
+     * ========================================== */
+    .social-feed-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .quick-compose-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-compose-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 160, 233, 0.14);
+      border-color: rgba(0, 160, 233, 0.4);
+    }
+
+    .quick-compose-placeholder {
+      flex: 1;
+      color: #64748b;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .social-toolbar-card {
+      padding: 12px 18px;
+    }
+
+    .social-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .social-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .social-search-input {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 99px;
+      padding: 7px 34px 7px 36px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      transition: all 0.2s ease;
+    }
+
+    .social-search-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--neogence-blue);
+      box-shadow: 0 0 0 3px rgba(0, 160, 233, 0.12);
+    }
+
+    .social-search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .feed-sort-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 99px;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .feed-sort-btn {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 99px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .feed-sort-btn.active {
+      background: #ffffff;
+      color: var(--neogence-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .thread-item {
+      padding: 22px 24px 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 991px) {
+      .off-work-countdown {
+        position: static !important;
+        transform: none !important;
+        display: inline-flex !important;
+        margin: 0 auto 12px auto !important;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .header-card {
+        padding: 14px 10px !important;
+      }
+      .header-wrapper {
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+      }
+      .energy-icon-box {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 12px !important;
+        font-size: 1.35rem !important;
+      }
+      .battery-shell {
+        width: 25px !important;
+        height: 14px !important;
+      }
+      .led-board {
+        padding: 4px 10px !important;
+        border-width: 2px !important;
+      }
+      .led-text {
+        font-size: 1.28rem !important;
+        gap: 2px !important;
+        letter-spacing: 0.02em !important;
+      }
+      .off-work-countdown {
+        font-size: 0.82rem !important;
+        padding: 5px 12px !important;
+        margin-bottom: 8px !important;
+      }
+      #offWorkCountdown {
+        font-size: 0.92rem !important;
+      }
+      .thread-item {
+        padding: 16px 16px 14px 16px;
+      }
+    }
+
+    .thread-layout {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .thread-left-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .thread-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 160, 233, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0369a1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .thread-line {
+      width: 2px;
+      flex: 1;
+      background: #e2e8f0;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      border-radius: 2px;
+    }
+
+    .thread-main-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .thread-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .thread-author-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+
+    .thread-time {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .thread-content {
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: #1e293b;
+      white-space: pre-line;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .btn-read-more {
+      border: none;
+      background: none;
+      color: var(--neogence-blue);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+
+    .btn-read-more:hover {
+      text-decoration: underline;
+    }
+
+    /* 媒體展示區 (圖片 / 影片 / YouTube / IG / Threads) */
+    .thread-media-box {
+      margin-top: 8px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .thread-media-img {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      margin: 0 auto;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 14px;
+    }
+
+    .thread-media-video {
+      display: block;
+      width: 100%;
+      max-height: 460px;
+      background: #000;
+    }
+
+    .thread-media-iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+    }
+
+    /* IG & Threads 貼文內嵌容器 */
+    .social-embed-box {
+      margin-top: 8px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .threads-box {
+      border: none;
+      border-radius: 16px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .threads-box blockquote.text-post-media,
+    .threads-box blockquote.threads-post {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      min-width: 100% !important;
+      width: 100% !important;
+    }
+
+    .threads-box iframe {
+      border-radius: 16px !important;
+      border: none !important;
+      margin: 0 auto !important;
+      max-width: 100% !important;
+    }
+
+    .threads-fallback-card {
+      background: #fafafa;
+      border-radius: 14px;
+      border: 1px dashed #cbd5e1;
+      transition: background 0.2s ease;
+    }
+
+    .threads-fallback-card:hover {
+      background: #f1f5f9;
+    }
+
+    .social-embed-iframe {
+      display: block;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+      transition: height 0.25s ease;
+    }
+
+    .social-embed-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .social-embed-footer a {
+      color: var(--neogence-blue);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .social-embed-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* 社群貼文內的多選投票 */
+    .thread-poll-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .thread-poll-option {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .thread-poll-option:hover:not(:disabled) {
+      border-color: var(--neogence-blue);
+      background: #f0f9ff;
+    }
+
+    .thread-poll-option.voted-choice {
+      border-color: var(--neogence-blue);
+    }
+
+    .poll-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: rgba(0, 160, 233, 0.16);
+      z-index: 1;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .poll-option-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .poll-pct-label {
+      font-weight: 800;
+      color: var(--neogence-dark);
+      font-size: 0.88rem;
+    }
+
+    .poll-meta-footer {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+      padding-left: 4px;
+    }
+
+    /* 社群貼文底部互動按鈕列 */
+    .thread-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .action-icon-btn {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-icon-btn:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .action-icon-btn.liked {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #ff3040;
+    }
+
+    /* 展開式留言抽屜 */
+    .thread-replies-drawer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .reply-item {
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(248, 250, 252, 0.85);
+      margin-bottom: 8px;
+      border: 1px solid #f1f5f9;
+    }
+
+    .reply-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .reply-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .reply-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .reply-author {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #0f172a;
+    }
+
+    .reply-time {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .reply-text {
+      font-size: 0.9rem;
+      color: #334155;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .reply-compose-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .reply-input {
+      flex: 1;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #1e293b;
+    }
+
+    .reply-input:focus {
+      outline: none;
+      border-color: var(--neogence-blue);
+      box-shadow: 0 0 0 3px rgba(0, 160, 233, 0.15);
+    }
+
+    .btn-post-pill {
+      background: linear-gradient(135deg, #00a0e9, #0077b6);
+      color: #ffffff !important;
+      border: none;
+      border-radius: 99px;
+      padding: 7px 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 3px 10px rgba(0, 160, 233, 0.28);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-post-pill:hover {
+      background: linear-gradient(135deg, #0090d4, #006499);
+      transform: translateY(-1.5px);
+      box-shadow: 0 5px 14px rgba(0, 160, 233, 0.38);
+      color: #ffffff !important;
+    }
+
+    .btn-post-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-post-pill:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .light-social-input {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      background: #f8fafc;
+      color: #1e293b;
+      transition: all 0.2s ease;
+    }
+
+    .light-social-input:focus {
+      background: #ffffff;
+      border-color: var(--neogence-blue);
+      box-shadow: 0 0 0 3px rgba(0, 160, 233, 0.15);
+      outline: none;
+    }
+
+    .compose-tool-btn {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .compose-tool-btn:hover,
+    .compose-tool-btn.active {
+      background: #e0f2fe;
+      border-color: var(--neogence-blue);
+      color: var(--neogence-dark);
+    }
+
+    .compose-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.96rem;
+      color: #1e293b;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .compose-textarea:focus {
+      outline: none;
+      border-color: var(--neogence-blue);
+      box-shadow: 0 0 0 3px rgba(0, 160, 233, 0.12);
+    }
+
+    mark.search-highlight {
+      background: #fef08a;
+      color: #854d0e;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+
+  
+    .fact-roast-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-left: 4px solid #f59e0b;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #92400e;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .fact-source {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+      font-size: 0.84rem;
+      color: #64748b;
+    }
+
+    .fact-source a {
+      color: #0077b6;
+      font-weight: 700;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .fact-source a:hover { text-decoration: underline; }
+
+    /* 💬 社群牆最新動態 (每日充電分頁右側) */
+    .badge-feed-preview {
+      background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+      color: #be185d;
+      border: 1px solid rgba(190, 24, 93, 0.18);
+    }
+
+    /* 卡片裡面的貼文不要再包一層卡片外框 */
+    .feed-preview-list .thread-item {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      backdrop-filter: none !important;
+    }
+
+    .feed-preview-footer {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 9px 0;
+      border: 1px dashed #f9a8d4;
+      border-radius: 12px;
+      background: #fdf2f8;
+      color: #be185d;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .feed-preview-footer:hover { background: #fce7f3; }
+
+    .feed-preview-empty {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      padding: 14px 0;
+    }
+
+    .feed-preview-cta {
+      margin-top: 10px;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      cursor: pointer;
+    }
+
+
+    .feed-preview-hint {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin: -6px 0 10px;
+    }
+
+    .feed-preview-hint:empty { display: none; }
+
+</style>
+
+</head>
+<body class="py-3 px-3">
+  <!-- 診斷錯誤提示列 (平時自動隱藏，若有 JS 錯誤或未載入會立即跳出紅色提示) -->
+  <div id="debugErrorBanner" class="alert alert-danger position-fixed top-0 start-50 translate-middle-x m-3 shadow-lg d-none text-start" style="z-index: 99999; max-width: 90vw; font-size: 14px; word-break: break-all; border-radius: 12px;"></div>
+  
+  <script>
+    // 1. 全域錯誤監聽：若有任何語法或執行錯誤，立即在畫面上方顯示紅底警示
+    window.addEventListener('error', function(e) {
+      var b = document.getElementById('debugErrorBanner');
+      if (b) {
+        b.classList.remove('d-none');
+        b.innerHTML = '<strong>⚠️ 網頁腳本執行錯誤：</strong>' + (e.message || e) + '<br><small>檔案: ' + (e.filename || '未知') + '，行號: ' + e.lineno + '</small>';
+      }
+    });
+
+    // 2. 核心保底函式：確保倒數、切換分頁、開關彈窗在任何情況下 100% 立即生效
+    (function() {
+      function tick() {
+        try {
+          var now = new Date();
+          var box = document.querySelector('.off-work-countdown');
+          if (!box) return;
+          var day = now.getDay();
+          if (day === 0 || day === 6) { box.innerHTML = '🏖️ 今天放假，好好充電！'; return; }
+          var startWork = new Date(); startWork.setHours(9, 0, 0, 0);
+          var offWork = new Date(); offWork.setHours(18, 0, 0, 0);
+          if (now < startWork) { box.innerHTML = '☀️ 準備上班'; return; }
+          if (now >= offWork) { box.innerHTML = '🎉 下班啦！'; return; }
+          var diff = offWork.getTime() - now.getTime();
+          var h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+          var m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          var s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+          box.innerHTML = '🕔 距離下班 <span id="offWorkCountdown">' + h + ':' + m + ':' + s + '</span>';
+        } catch (e) {}
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      window.switchMainView = function(view) {
+        var dailyContainer = document.getElementById('dailyViewContainer');
+        var socialContainer = document.getElementById('socialViewContainer');
+        var dateNavBox = document.getElementById('dateNavigatorBox');
+        var tabDaily = document.getElementById('mainTabDaily');
+        var tabSocial = document.getElementById('mainTabSocial');
+        if (view === 'social') {
+          if (dailyContainer) dailyContainer.classList.add('d-none');
+          if (socialContainer) socialContainer.classList.remove('d-none');
+          if (dateNavBox) dateNavBox.classList.add('d-none');
+          if (tabDaily) tabDaily.classList.remove('active');
+          if (tabSocial) tabSocial.classList.add('active');
+          if (typeof renderFeed === 'function') renderFeed();
+        } else {
+          if (socialContainer) socialContainer.classList.add('d-none');
+          if (dailyContainer) dailyContainer.classList.remove('d-none');
+          if (dateNavBox) dateNavBox.classList.remove('d-none');
+          if (tabSocial) tabSocial.classList.remove('active');
+          if (tabDaily) tabDaily.classList.add('active');
+        }
+      };
+
+      window.openCreatePostModal = function() {
+        var modalEl = document.getElementById('createPostModal');
+        if (modalEl && typeof bootstrap !== 'undefined') {
+          var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+          modal.show();
+        }
+      };
+
+      window.openFoodWheelModal = function() {
+        var modalEl = document.getElementById('foodWheelModal');
+        if (modalEl && typeof bootstrap !== 'undefined') {
+          var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+          modal.show();
+        }
+      };
+    })();
+
+    // 3. 偵測 Scripts.html 是否有執行
+    setTimeout(function() {
+      if (typeof hasInitialized === 'undefined') {
+        var b = document.getElementById('debugErrorBanner');
+        if (b) {
+          b.classList.remove('d-none');
+          b.innerHTML = '<strong>⚠️ 提醒：</strong>網頁主程式尚未載入。<br><small>請重新整理頁面再試一次。</small>';
+        }
+      }
+    }, 2500);
+  </script>
+
+  
+  <!-- 全螢幕雷擊白光閃爍層 -->
+  <div id="lightningFlash" class="lightning-flash-overlay"></div>
+
+  <div id="bgWallpaperLayer" class="bg-wallpaper-layer"></div>
+  <div id="bgOverlayLayer" class="bg-overlay-layer" onclick="toggleZenMode(false)"></div>
+
+  <!-- 純享美景右下角按鈕 -->
+  <div id="zenModeBar" class="zen-mode-bar">
+    <div class="zen-location-badge" id="zenLocationBadge">
+      <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+      <span id="zenLocationText">今日美景</span>
+    </div>
+    <button class="btn-exit-zen" onclick="toggleZenMode(false)">
+      <i class="bi bi-eye-fill me-1 text-primary"></i> 顯示內容 (ESC)
+    </button>
+  </div>
+
+  <div id="mainAppContent">
+    <div id="mainContainer" class="container container-box">
+      
+      <!-- 頂部標題卡片 (完全水平置中：點左閃電 ➔ 右電池充電) -->
+      <div class="header-card text-center">
+        <!-- 左側：下班倒數 -->
+        <div class="off-work-countdown">
+          🕔 距離下班 <span id="offWorkCountdown">--:--:--</span>
+        </div>
+        <div class="header-wrapper mb-2">
+          <!-- 左側：點擊閃電進行充能 -->
+          <div class="energy-icon-box lightning-box" onclick="handleLightningClick()" title="⚡ 點我給電池充能！">
+            <i class="bi bi-lightning-charge-fill"></i>
+          </div>
+
+          <!-- 中間：LED 點陣發光看板 -->
+          <div class="led-board">
+            <div class="led-dot-bar"></div>
+            <div class="led-text">
+              <span class="led-c1">德</span>
+              <span class="led-c1">典</span>
+              <span class="led-c2">紓</span>
+              <span class="led-c3">壓</span>
+              <span class="led-c4">充</span>
+              <span class="led-c5">電</span>
+              <span class="led-c6">站</span>
+            </div>
+            <div class="led-dot-bar"></div>
+          </div>
+
+          <!-- 右側：電量指示電池 (接收左側閃電充電，5 格真實充能槽) -->
+          <div id="batteryIconBox" class="energy-icon-box battery-box" title="🔋 電量指示儀 (當前 0%)">
+            <div class="battery-shell">
+              <div id="batteryBar" class="battery-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 置中副標題 -->
+        <p class="sub-title mb-0">每天 09:00 準時更新 ｜ 看則奇葩真新聞笑一下，下班記得打卡！✨</p>
+
+        <!-- 頂部雙主分頁切換 (⚡ 每日充電站 / 💬 同事社群牆) -->
+        <div>
+          <div class="main-nav-tabs">
+            <button type="button" id="mainTabDaily" class="main-nav-tab-btn active" onclick="switchMainView('daily')">
+              ⚡ 每日充電站
+            </button>
+            <button type="button" id="mainTabSocial" class="main-nav-tab-btn" onclick="switchMainView('social')">
+              💬 同事社群牆
+              <span id="socialPostCountBadge" class="social-count-badge">0</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- 功能操作列 -->
+        <div class="action-bar">
+          <div class="date-navigator" id="dateNavigatorBox">
+            <button id="btnPrevDay" class="nav-arrow-btn" onclick="stepDate(1)" title="前一天">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            
+            <div class="d-inline-flex align-items-center px-1">
+              <i class="bi bi-calendar-event me-1" style="color: var(--neogence-blue);"></i>
+              <input type="date" id="datePicker" class="date-input-custom" onchange="onDatePickerChange()">
+            </div>
+
+            <button id="btnNextDay" class="nav-arrow-btn" onclick="stepDate(-1)" title="後一天">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+
+          <!-- 美食轉盤按鈕 -->
+          <button class="btn btn-food-wheel" data-bs-toggle="modal" data-bs-target="#foodWheelModal">
+            <i class="bi bi-dice-5-fill me-1 text-warning"></i> 吃什麼轉盤 🍕
+          </button>
+
+          <!-- 社群發文按鈕 -->
+          <button class="btn btn-submit-post" onclick="openComposeModal()">
+            <i class="bi bi-chat-dots-fill me-1"></i> 發新貼文 / 分享連結
+          </button>
+
+          <!-- 純享美景 (有背景圖時顯示) -->
+          <button id="btnZenMode" class="btn btn-zen-mode d-none" onclick="toggleZenMode(true)" title="隱藏文字區塊，純享高清桌布">
+            🖼️ 純享美景
+          </button>
+
+          <!-- 景點標籤 (有標題時顯示) -->
+          <div class="location-badge d-none" id="locationBadge">
+            <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+            <span id="locationText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 分頁 1：⚡ 每日充電站 (今日充電知識 + 心靈名言) -->
+      <!-- ========================================== -->
+      <div id="dailyViewContainer">
+        <div id="layoutContainer" class="fade-in">
+          <div id="rowWrapper" class="row g-4 align-items-start">
+            
+            <!-- 左側欄：今日奇葩真新聞 (中英雙語 + 吐槽 + 原文連結) -->
+            <div id="leftCol" class="col-lg-6">
+              
+              <!-- 1. 今日奇葩真新聞卡片 -->
+              <div class="card card-glass p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="badge-pill badge-fact">
+                    <span id="factBadgeIcon" class="me-1">🤪</span><span id="factBadgeText">今日奇葩真新聞</span>
+                  </span>
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <button id="btnLikeFact" class="like-btn" onclick="handleLike('fact')">
+                      <i class="bi bi-heart heart-icon"></i> <span id="factLikes">0</span>
+                    </button>
+                    <button class="copy-btn" onclick="copySection('fact')">
+                      <i class="bi bi-clipboard-check me-1"></i> 複製
+                    </button>
+                  </div>
+                </div>
+                
+                <!-- 英文奇聞短摘 -->
+                <div id="factEnBox">
+                  <div id="factTitleEn" class="fact-section-title text-dark">載入中...</div>
+                  <div id="factDescEn" class="fact-section-body mb-2">載入中...</div>
+                </div>
+                
+                <hr class="my-3 opacity-25">
+                
+                <!-- 中文幽默改寫 + 吐槽 -->
+                <div id="factZhBox">
+                  <div id="factTitleZh" class="fact-section-title text-dark">載入中...</div>
+                  <div id="factDescZh" class="fact-section-body">載入中...</div>
+                  <div id="factRoastZh" class="fact-roast-box d-none"></div>
+                </div>
+
+                <!-- 新聞原文連結 -->
+                <div id="factSourceBox" class="fact-source d-none">
+                  🔗 新聞原文：<a id="factSourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 右側欄：今日心靈充電 + 社群牆最新動態 -->
+            <div id="rightCol" class="col-lg-6">
+
+              <!-- 1. 今日心靈充電卡片 (勵志名言，無白話文翻譯) -->
+              <div class="card card-glass p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="badge-pill badge-quote">
+                    今日心靈充電
+                  </span>
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <button id="btnLikeQuote" class="like-btn" onclick="handleLike('quote')">
+                      <i class="bi bi-heart heart-icon"></i> <span id="quoteLikes">0</span>
+                    </button>
+                    <button class="copy-btn" onclick="copySection('quote')">
+                      <i class="bi bi-clipboard-heart me-1"></i> 複製
+                    </button>
+                  </div>
+                </div>
+                <p id="quoteEn" class="content-en mb-2">“載入中...”</p>
+                <p id="quoteZh" class="content-zh mb-2">「載入中...」</p>
+                <div id="author" class="text-end author-tag">— </div>
+              </div>
+
+              <!-- 2. 💬 社群牆最新一則貼文 (完整內容，可直接按讚、留言) -->
+              <div class="card card-glass p-4 mb-4" id="feedPreviewCard">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="badge-pill badge-feed-preview">
+                    <i class="bi bi-chat-heart-fill me-1"></i> 社群牆最新動態
+                  </span>
+                </div>
+                <div id="feedPreviewHint" class="feed-preview-hint"></div>
+                <div id="feedPreviewList" class="feed-preview-list">
+                  <div class="feed-preview-empty">動態載入中…</div>
+                </div>
+                <button type="button" id="feedPreviewMore" class="feed-preview-footer d-none" onclick="switchMainView('social')">去社群牆看更多貼文 →</button>
+              </div>
+              
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 分頁 2：💬 同事社群牆 (文字 / 照片 / 影片 / 投票 / IG & Threads 貼文內嵌) -->
+      <!-- ========================================== -->
+      <div id="socialViewContainer" class="d-none fade-in">
+        <div class="social-feed-wrapper">
+
+          <!-- 快速發文引導卡片 -->
+          <div class="card card-glass quick-compose-card mb-3" onclick="openComposeModal()">
+            <div class="thread-avatar" id="quickComposeAvatar">💬</div>
+            <div class="quick-compose-placeholder">
+              有什麼新鮮事？分享貼文、照片影片、投票，或貼上 IG / Threads 網址...
+            </div>
+            <button type="button" class="btn btn-submit-post py-1 px-3">
+              <i class="bi bi-send-fill me-1"></i> 發布
+            </button>
+          </div>
+
+          <!-- 搜尋與排序工具列 -->
+          <div class="card card-glass social-toolbar-card mb-3">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="social-search-wrap">
+                <i class="bi bi-search social-search-icon"></i>
+                <input
+                  type="search"
+                  id="searchInput"
+                  class="social-search-input"
+                  placeholder="搜尋貼文、內文、投票或同事留言..."
+                  autocomplete="off"
+                  oninput="handleSearchInput(this.value)"
+                >
+                <button
+                  type="button"
+                  id="btnClearSearch"
+                  class="social-search-clear d-none"
+                  onclick="clearSearch()"
+                  title="清除搜尋"
+                >
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+
+              <div class="feed-sort-tabs">
+                <button type="button" id="tabForYou" class="feed-sort-btn active" onclick="switchFeedTab('foryou')">
+                  🔥 熱門動態
+                </button>
+                <button type="button" id="tabLatest" class="feed-sort-btn" onclick="switchFeedTab('latest')">
+                  🕒 最新發布
+                </button>
+              </div>
+            </div>
+
+            <!-- 搜尋結果提示列 -->
+            <div id="searchStatusBanner" class="d-none mt-2 pt-2 border-top d-flex justify-content-between align-items-center small text-secondary"></div>
+          </div>
+
+          <!-- 社群貼文列表 -->
+          <div id="threadsFeedList">
+            <div class="card card-glass p-5 text-center text-secondary">
+              <div class="spinner-border spinner-border-sm text-info me-2" role="status"></div>
+              正在載入同事社群動態...
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 頁尾提示 (包含 SFW 提示與今日瀏覽人次) -->
+      <div class="text-center mt-4 mb-3">
+        <div class="footer-box d-inline-flex align-items-center gap-3">
+          <div class="small fw-semibold text-dark">
+            <i class="bi bi-shield-check text-success me-1"></i>內容經過 SFW 職場友善過濾
+          </div>
+          <span class="opacity-25 text-secondary">|</span>
+          <div class="small fw-bold text-secondary" title="今日充電人次">
+              ⚡ 今天已有 
+              <span id="viewCountText" class="fw-bold text-primary">1</span> 
+              位同事來充電
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 美食命運轉盤彈窗 (Food Wheel Modal) -->
+  <div class="modal fade" id="foodWheelModal" tabindex="-1" aria-labelledby="foodWheelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 24px; overflow: hidden;">
+        <div class="modal-header border-0 pb-2 pt-4 px-4 justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold text-dark" id="foodWheelModalLabel">
+            <i class="bi bi-dice-5-fill text-warning me-1"></i> 美食命運轉盤 🍕
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body px-4 pb-4 pt-1 text-center">
+          <p class="text-muted small mb-3">別再糾結了！讓命運為你決定今天吃什麼～✨</p>
+
+          <!-- 幸運美食滾動展示區 (極簡大字號發光版) -->
+          <div class="food-display-box mb-4 py-4">
+            <div id="foodName" class="food-result-name" style="font-size: 1.85rem;">點擊下方開始抽取！</div>
+          </div>
+
+          <!-- 抽籤按鈕 -->
+          <div class="d-grid gap-2">
+            <button id="btnSpinFood" class="btn btn-spin-food" onclick="spinFoodWheel()">
+              🎲 幫我決定！
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 撰寫社群貼文彈窗 (Create Post Modal) -->
+  <div class="modal fade" id="createPostModal" tabindex="-1" aria-labelledby="createPostModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 22px;">
+        <div class="modal-header border-0 pb-1 pt-3 px-4">
+          <h5 class="modal-title fw-bold" id="createPostModalLabel" style="color: var(--neogence-dark);">
+            💬 發布社群動態
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <form id="createPostForm" onsubmit="handleCreatePost(event)">
+          <div class="modal-body px-4 pt-2 pb-3">
+            <div class="thread-layout">
+              <div class="thread-left-col">
+                <div class="thread-avatar" id="composerAvatarPreview">🦊</div>
+                <div class="thread-line"></div>
+              </div>
+
+              <div class="thread-main-col">
+                <!-- 暱稱設定列 -->
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <input
+                    type="text"
+                    id="postAuthorInput"
+                    class="form-control form-control-sm"
+                    style="border-radius: 99px;"
+                    placeholder="輸入暱稱（留空自動隨機配發趣味稱呼）"
+                    maxlength="25"
+                    oninput="updateComposerAvatar()"
+                  >
+                  <button
+                    type="button"
+                    class="compose-tool-btn flex-shrink-0"
+                    onclick="rollRandomNickname()"
+                    title="抽一個趣味稱呼"
+                  >
+                    🎲 隨機稱呼
+                  </button>
+                </div>
+
+                <!-- 貼文文字內容 -->
+                <textarea
+                  id="postContentInput"
+                  class="compose-textarea"
+                  placeholder="有什麼新鮮事？跟同事聊聊，或直接貼上 IG / Threads / YouTube 連結..."
+                  oninput="onPostContentInput()"
+                ></textarea>
+
+                <!-- 外部連結輸入框 (IG / Threads / YouTube / 圖片影片網址) -->
+                <div id="mediaUrlBox" class="d-none mb-3">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-secondary"><i class="bi bi-link-45deg"></i></span>
+                    <input
+                      type="url"
+                      id="mediaUrlInput"
+                      class="form-control"
+                      placeholder="貼上 IG 貼文/Reels、Threads 串文、YouTube 或圖片影片網址..."
+                      oninput="onMediaUrlChange()"
+                    >
+                  </div>
+                  <div class="form-text small">
+                    ✨ 支援 Instagram (`instagram.com/p/...` 或 `/reel/...`)、Threads (`threads.net` / `threads.com`)、YouTube 網址直接嵌入顯示！
+                  </div>
+                </div>
+
+                <!-- 媒體/貼文嵌入即時預覽區 -->
+                <div id="mediaPreviewContainer" class="d-none mb-3 position-relative">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 rounded-circle"
+                    style="z-index: 5; width: 30px; height: 30px; padding: 0;"
+                    onclick="clearSelectedMedia()"
+                    title="移除附件"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                  <div id="mediaPreviewInner"></div>
+                </div>
+
+                <!-- 投票建立器 (預設隱藏) -->
+                <div id="pollBuilderBox" class="d-none mb-3 p-3 rounded-3 bg-light border">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-dark"><i class="bi bi-bar-chart-fill me-1 text-primary"></i>發起投票</span>
+                    <button type="button" class="btn btn-sm text-secondary p-0" onclick="togglePollBuilder(false)">移除投票</button>
+                  </div>
+                  <div id="pollOptionsInputs" class="d-flex flex-column gap-2">
+                    <input type="text" class="form-control form-control-sm poll-opt-input" placeholder="選項 1" maxlength="60">
+                    <input type="text" class="form-control form-control-sm poll-opt-input" placeholder="選項 2" maxlength="60">
+                  </div>
+                  <button
+                    type="button"
+                    id="btnAddPollOption"
+                    class="btn btn-sm text-primary p-0 mt-2 fw-semibold"
+                    onclick="addPollOptionInput()"
+                  >
+                    + 新增選項（最多 4 項）
+                  </button>
+                </div>
+
+                <!-- 附加媒體與投票工具列 -->
+                <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
+                  <input
+                    type="file"
+                    id="mediaFileInput"
+                    class="d-none"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                    onchange="handleMediaFileSelect(event)"
+                  >
+                  <button type="button" class="compose-tool-btn" onclick="document.getElementById('mediaFileInput').click()">
+                    <i class="bi bi-images text-success"></i> 照片 / 影片
+                  </button>
+                  <button type="button" id="btnToggleUrl" class="compose-tool-btn" onclick="toggleMediaUrlBox()">
+                    <i class="bi bi-instagram text-danger"></i> IG / Threads / 影片網址
+                  </button>
+                  <button type="button" id="btnTogglePoll" class="compose-tool-btn" onclick="togglePollBuilder()">
+                    <i class="bi bi-bar-chart-line-fill text-primary"></i> 投票
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 pt-0 px-4 pb-3 d-flex justify-content-between align-items-center">
+            <span class="small text-muted">免審核即時發布至「💬 同事社群牆」✨</span>
+            <button type="submit" id="btnSubmitPost" class="btn btn-submit-post px-4">
+              <span id="postSubmitSpinner" class="spinner-border spinner-border-sm me-1 d-none"></span>
+              <span id="postSubmitText">確認發布 🚀</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 圖片全螢幕放大檢視 Lightbox -->
+  <div class="modal fade" id="imageLightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-transparent border-0 text-center">
+        <div class="position-relative d-inline-block">
+          <button type="button" class="btn btn-dark rounded-circle position-absolute top-0 end-0 m-2" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          <img id="lightboxImg" src="" class="img-fluid rounded-3 shadow-lg" style="max-height: 88vh;" alt="放大預覽">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+    <div id="generalToast" class="toast align-items-center text-white border-0" style="background: var(--neogence-dark); border-radius: 14px;" role="alert">
+      <div class="d-flex">
+        <div class="toast-body fw-bold" id="toastMessage">已複製到剪貼簿！</div>
+      </div>
+    </div>
+  </div>
+
+    <!-- 資料容器 (GitHub Pages 版改由 fetch 向 GAS 後台載入，這裡保留空陣列) -->
+  <script id="serverHistoryData" type="application/json">[]</script>
+  <script id="serverFoodData" type="application/json">[]</script>
+  <script id="serverFeedData" type="application/json">[]</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ==========================================
+    // 🌐 GitHub Pages 版：改用 fetch 呼叫 GAS 後台
+    //    (同事不會直接開到 script.google.com，就不會遇到多帳號「無法開啟這個檔案」)
+    // ==========================================
+    // ★ 如果之後 GAS「新增部署作業」換了網址，只要改這一行
+    var GAS_API_URL = "https://script.google.com/macros/s/AKfycbyjDRNV3ylHJxwHsZ130z0CU5IAIp7kglsuGyjqeqZ5DPNZdYJ26QMwJGgAxKUo7HUKDw/exec";
+
+    function gasApi(action, params) {
+      var isRead = (action === "getInitialData" || action === "getThreadsFeed");
+      var req;
+      if (isRead) {
+        req = fetch(GAS_API_URL + "?action=" + encodeURIComponent(action) + "&t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow",
+          credentials: "omit"
+        });
+      } else {
+        var body = { action: action };
+        Object.keys(params || {}).forEach(function(k) { body[k] = params[k]; });
+        req = fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          credentials: "omit",
+          // 用 text/plain 才不會觸發瀏覽器的跨網域預檢 (GAS 不支援預檢)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        });
+      }
+      return req
+        .then(function(r) {
+          if (!r.ok) throw new Error("後台連線失敗 (HTTP " + r.status + ")");
+          return r.text();
+        })
+        .then(function(t) {
+          try { return JSON.parse(t); } catch (e) { throw new Error("後台回傳格式錯誤"); }
+        });
+    }
+
+    // 讓原本的 google.script.run.xxx() 寫法不用改，背後自動改走 fetch
+    (function() {
+      var GAS_FUNCS = {
+        getAllHistory:         { action: "getInitialData", args: [], pick: function(r) { return (r && r.history) || []; } },
+        getThreadsFeed:        { args: [], pick: function(r) { return (r && r.feed) || []; } },
+        incrementPageView:     { args: ["dateStr"] },
+        toggleLike:            { args: ["type", "dateStr", "postIndex", "isAdding"] },
+        createThreadPost:      { args: ["payload"] },
+        addThreadReply:        { args: ["postId", "author", "content"] },
+        toggleThreadLike:      { args: ["targetType", "targetId", "isAdding"] },
+        voteThreadPoll:        { args: ["postId", "optionIndex"] },
+        uploadSubmissionImage: { args: ["mediaDataUrl", "fileName"] }
+      };
+
+      function makeRunner(ok, fail) {
+        var runner = {
+          withSuccessHandler: function(fn) { return makeRunner(fn, fail); },
+          withFailureHandler: function(fn) { return makeRunner(ok, fn); }
+        };
+        Object.keys(GAS_FUNCS).forEach(function(name) {
+          runner[name] = function() {
+            var def = GAS_FUNCS[name];
+            var params = {};
+            var a = arguments;
+            def.args.forEach(function(k, i) { params[k] = a[i]; });
+            gasApi(def.action || name, params).then(
+              function(res) { if (ok) ok(def.pick ? def.pick(res) : res); },
+              function(err) {
+                console.error("呼叫後台 " + name + " 失敗:", err);
+                if (fail) fail(err);
+              }
+            );
+          };
+        });
+        return runner;
+      }
+
+      window.google = { script: { run: makeRunner(null, null) } };
+    })();
+  </script>
+  <script>
+    var historyList = [];
+    var customFoodData = null;
+    var currentIndex = 0;
+    var isZenMode = false;
+    var currentMainView = "daily"; // 'daily' | 'social'
+    var hasInitialized = false;
+
+    // 安全儲存空間輔助函式 (防止 GAS 跨網域 iframe 阻擋第三方 Cookie/localStorage 導致崩潰)
+    var _memoryStore = {};
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(_memoryStore, key) ? _memoryStore[key] : null;
+      }
+    }
+    function safeStorageSet(key, val) {
+      try {
+        window.localStorage.setItem(key, String(val));
+      } catch (e) {
+        _memoryStore[key] = String(val);
+      }
+    }
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        delete _memoryStore[key];
+      }
+    }
+    function safeSessionGet(key) {
+      try {
+        return window.sessionStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(_memoryStore, "sess_" + key) ? _memoryStore["sess_" + key] : null;
+      }
+    }
+    function safeSessionSet(key, val) {
+      try {
+        window.sessionStorage.setItem(key, String(val));
+      } catch (e) {
+        _memoryStore["sess_" + key] = String(val);
+      }
+    }
+
+    // ==========================================
+    // 💬 同事社群牆狀態變數
+    // ==========================================
+    var feedPosts = [];
+    var currentTab = "foryou"; // 'foryou' | 'latest'
+    var expandedPostIds = new Set();
+    var expandedTextPostIds = new Set();
+    var searchQuery = "";
+
+    // 內建隨機趣味稱呼庫
+    var CLIENT_FUNNY_NICKNAMES = [
+      "🦊 茶水間觀察家",
+      "🐼 準時下班協會會長",
+      "🐱 薪水小偷練習生",
+      "🐹 鍵盤敲擊藝術家",
+      "🐶 下午茶雷達站長",
+      "🦉 咖啡因成癮患者",
+      "🐰 帶薪充電榮譽會員",
+      "🐻 週五倒數計時員",
+      "🐨 會議室點頭機器人",
+      "🐧 冷氣房冬眠專家",
+      "🐯 便當菜色評論家",
+      "🦄 精神已經在下班路上",
+      "🐸 摸魚界潛水冠軍",
+      "🐿️ 零食抽屜守護神",
+      "🐳 飲水機旁情報員",
+      "🐥 努力憋笑的同事"
+    ];
+
+    // 發文視窗暫存媒體狀態
+    var pendingMediaFile = null;     // File 物件
+    var pendingMediaDataUrl = "";    // Base64 DataURL
+    var pendingMediaType = "";       // 'image' | 'video' | 'youtube' | 'instagram' | 'threads'
+    var isPollBuilderOpen = false;
+
+    function updateOffWorkCountdown() {
+      const now = new Date();
+      const countdownEl = document.getElementById("offWorkCountdown");
+      const countdownBox = document.querySelector(".off-work-countdown");
+
+      if (!countdownEl && !countdownBox) return;
+      if (!countdownBox) return;
+
+      const day = now.getDay(); // 0=星期日, 6=星期六
+
+      // 週末
+      if (day === 0 || day === 6) {
+        countdownBox.innerHTML = "🏖️ 今天放假，好好充電！";
+        return;
+      }
+
+      const startWork = new Date();
+      startWork.setHours(9, 0, 0, 0);
+
+      const offWork = new Date();
+      offWork.setHours(18, 0, 0, 0);
+
+      // 09:00 前
+      if (now < startWork) {
+        countdownBox.innerHTML = "☀️ 準備上班";
+        return;
+      }
+
+      // 18:00 後
+      if (now >= offWork) {
+        countdownBox.innerHTML = "🎉 下班啦！";
+        return;
+      }
+
+      // 09:00～18:00
+      const diff = offWork.getTime() - now.getTime();
+
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      countdownBox.innerHTML = `
+        🕔 距離下班
+        <span id="offWorkCountdown">
+          ${String(hours).padStart(2, "0")}:
+          ${String(minutes).padStart(2, "0")}:
+          ${String(seconds).padStart(2, "0")}
+        </span>
+      `;
+    }
+
+    function readServerJsonBlock(elId) {
+      try {
+        const el = document.getElementById(elId);
+        if (!el) return null;
+        let raw = (el.textContent || "").trim();
+        raw = raw.replace(/<\/script>\s*<!--\s*-->\s*$/i, "").trim();
+        if (!raw || raw === "undefined" || raw.indexOf("<?") === 0) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("解析 " + elId + " 失敗:", e);
+        return null;
+      }
+    }
+
+    function loadInitialDataFromDom() {
+      const parsedHistory = readServerJsonBlock("serverHistoryData");
+      if (Array.isArray(parsedHistory) && parsedHistory.length > 0 && historyList.length === 0) {
+        historyList = parsedHistory.slice().reverse();
+      }
+      const parsedFood = readServerJsonBlock("serverFoodData");
+      if (parsedFood && !customFoodData) {
+        customFoodData = parsedFood;
+      }
+      const parsedFeed = readServerJsonBlock("serverFeedData");
+      if (Array.isArray(parsedFeed) && feedPosts.length === 0) {
+        feedPosts = parsedFeed;
+      }
+    }
+
+    function applyHistoryDataToUi() {
+      const picker = document.getElementById("datePicker");
+      if (!historyList || historyList.length === 0) {
+        if (picker) picker.disabled = true;
+        const ftEn = document.getElementById("factTitleEn");
+        const ftZh = document.getElementById("factTitleZh");
+        const fdZh = document.getElementById("factDescZh");
+        const qEn = document.getElementById("quoteEn");
+        const qZh = document.getElementById("quoteZh");
+        
+        if (ftEn) ftEn.textContent = "尚無記錄";
+        if (ftZh) ftZh.textContent = "尚無今日內容";
+        if (fdZh) fdZh.textContent = "請在 Google Sheet 執行一次 dailyUpdate 或等待 09:00 更新。";
+        if (qEn) qEn.textContent = "“No quotes available.”";
+        if (qZh) qZh.textContent = "「請先執行更新程式。」";
+        
+        const todayStr = new Date().toISOString().split('T')[0];
+          return;
+      }
+
+      if (picker) {
+        picker.disabled = false;
+        picker.min = historyList[historyList.length - 1].date;
+        picker.max = historyList[0].date;
+      }
+
+      selectByIndex(0);
+      recordPageView();
+    }
+
+    function init() {
+      if (hasInitialized) return;
+      hasInitialized = true;
+
+      try {
+        updateOffWorkCountdown();
+        setInterval(updateOffWorkCountdown, 1000);
+      } catch (e) {
+        console.error("倒數計時初始化失敗:", e);
+      }
+
+      loadInitialDataFromDom();
+
+      try {
+        const savedAuthor = safeStorageGet("threads_user_nickname") || "";
+        const authorInput = document.getElementById("postAuthorInput");
+        if (authorInput && savedAuthor) {
+          authorInput.value = savedAuthor;
+          updateComposerAvatar();
+        }
+
+        if (Array.isArray(feedPosts)) {
+          feedPosts.forEach((p, idx) => {
+            if (p.replies && p.replies.length > 0 && idx < 2) {
+              expandedPostIds.add(p.postId);
+            }
+          });
+        }
+        updateSocialPostCountBadge();
+        renderFeed();
+      } catch (e) {
+        console.error("社群牆初始化失敗:", e);
+      }
+
+      try {
+        if (historyList && historyList.length > 0) {
+          applyHistoryDataToUi();
+        } else if (typeof google !== "undefined" && google.script && google.script.run) {
+          // 備援機制：若模板變數為空，直接向後端請求歷史紀錄與社群貼文
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (Array.isArray(res) && res.length > 0) {
+                historyList = res.slice().reverse();
+              }
+              applyHistoryDataToUi();
+            })
+            .withFailureHandler(function() {
+              applyHistoryDataToUi();
+            })
+            .getAllHistory();
+
+          if (!feedPosts || feedPosts.length === 0) {
+            google.script.run
+              .withSuccessHandler(function(posts) {
+                if (Array.isArray(posts)) {
+                  feedPosts = posts;
+                  updateSocialPostCountBadge();
+                  renderFeed();
+                }
+              })
+              .getThreadsFeed();
+          }
+        } else {
+          applyHistoryDataToUi();
+        }
+      } catch (e) {
+        console.error("每日充電站初始化失敗:", e);
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isZenMode) {
+          toggleZenMode(false);
+        }
+      });
+    }
+
+    // 切換主分頁：「⚡ 每日充電站」與「💬 同事社群牆」
+    function switchMainView(view) {
+      currentMainView = view;
+      const dailyContainer = document.getElementById("dailyViewContainer");
+      const socialContainer = document.getElementById("socialViewContainer");
+      const dateNavBox = document.getElementById("dateNavigatorBox");
+      const tabDaily = document.getElementById("mainTabDaily");
+      const tabSocial = document.getElementById("mainTabSocial");
+
+      if (view === "social") {
+        if (dailyContainer) dailyContainer.classList.add("d-none");
+        if (socialContainer) socialContainer.classList.remove("d-none");
+        if (dateNavBox) dateNavBox.classList.add("d-none");
+        if (tabDaily) tabDaily.classList.remove("active");
+        if (tabSocial) tabSocial.classList.add("active");
+        renderFeed();
+        refreshFeedSilently();
+      } else {
+        if (socialContainer) socialContainer.classList.add("d-none");
+        if (dailyContainer) dailyContainer.classList.remove("d-none");
+        if (dateNavBox) dateNavBox.classList.remove("d-none");
+        if (tabSocial) tabSocial.classList.remove("active");
+        if (tabDaily) tabDaily.classList.add("active");
+      }
+    }
+
+    function updateSocialPostCountBadge() {
+      renderFeedPreview();
+      const badge = document.getElementById("socialPostCountBadge");
+      if (!badge) return;
+      const count = Array.isArray(feedPosts) ? feedPosts.length : 0;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove("d-none");
+      } else {
+        badge.classList.add("d-none");
+      }
+    }
+
+    function toggleZenMode(enable) {
+      isZenMode = enable;
+      if (isZenMode) {
+        document.body.classList.add("zen-wallpaper-mode");
+      } else {
+        document.body.classList.remove("zen-wallpaper-mode");
+      }
+    }
+
+    function selectByIndex(index) {
+      if (index < 0 || index >= historyList.length) return;
+      currentIndex = index;
+
+      const data = historyList[currentIndex];
+      document.getElementById("datePicker").value = data.date;
+
+      // 社群牆預覽跟著日期換
+      renderFeedPreview();
+
+      document.getElementById("btnNextDay").disabled = (currentIndex === 0);
+      document.getElementById("btnPrevDay").disabled = (currentIndex === historyList.length - 1);
+
+      const bgUrl = data.bgUrl || "";
+      const bgTitle = data.bgTitle || "";
+      
+      const wallpaperLayer = document.getElementById("bgWallpaperLayer");
+      const overlayLayer = document.getElementById("bgOverlayLayer");
+      const btnZen = document.getElementById("btnZenMode");
+      const locBadge = document.getElementById("locationBadge");
+
+      if (bgUrl) {
+        wallpaperLayer.style.backgroundImage = `url('${bgUrl}')`;
+        wallpaperLayer.classList.add("has-image");
+        overlayLayer.classList.add("has-image");
+        btnZen.classList.remove("d-none");
+      } else {
+        wallpaperLayer.style.backgroundImage = "none";
+        wallpaperLayer.classList.remove("has-image");
+        overlayLayer.classList.remove("has-image");
+        btnZen.classList.add("d-none");
+        if (isZenMode) toggleZenMode(false);
+      }
+
+      if (bgTitle) {
+        document.getElementById("locationText").textContent = bgTitle;
+        document.getElementById("zenLocationText").textContent = bgTitle;
+        locBadge.classList.remove("d-none");
+      } else {
+        locBadge.classList.add("d-none");
+      }
+
+      let factEnText = (data.funFactEn || data.jokeEn || "").trim()
+        .replace(/\\n/g, '\n')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/^[💡\s]+/gu, '');
+
+      let factZhText = (data.funFactZh || data.jokeZh || "").trim()
+        .replace(/\\n/g, '\n')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/^[💡\s]+/gu, '');
+
+      // 處理英文冷知識 (第一行為標題，後續所有行 100% 保留段落換行)
+      if (factEnText.includes("\n")) {
+        const enLines = factEnText.split("\n").map(l => l.replace(/^[💡\s]+/gu, ''));
+        document.getElementById("factTitleEn").textContent = enLines[0].trim();
+        document.getElementById("factDescEn").textContent = enLines.slice(1).join("\n").trim();
+      } else {
+        document.getElementById("factTitleEn").textContent = factEnText;
+        document.getElementById("factDescEn").textContent = "";
+      }
+
+      // 處理中文內容 (第一行為標題；若有「💬 吐槽：」則獨立美化顯示，舊資料保持原樣)
+      const roastEl = document.getElementById("factRoastZh");
+      if (factZhText.includes("\n")) {
+        const zhLines = factZhText.split("\n").map(l => l.replace(/^[💡\s]+/gu, ''));
+        document.getElementById("factTitleZh").textContent = zhLines[0].trim();
+        const restLines = zhLines.slice(1);
+        const bodyLines = [];
+        const roastLines = [];
+        restLines.forEach(line => {
+          const trimmed = line.trim();
+          if (/^💬\s*(充電站)?吐槽[:：]?/.test(trimmed)) {
+            roastLines.push(trimmed);
+          } else {
+            bodyLines.push(line);
+          }
+        });
+        document.getElementById("factDescZh").textContent = bodyLines.join("\n").trim();
+        if (roastEl) {
+          if (roastLines.length > 0) {
+            roastEl.textContent = roastLines.join("\n");
+            roastEl.classList.remove("d-none");
+          } else {
+            roastEl.textContent = "";
+            roastEl.classList.add("d-none");
+          }
+        }
+      } else {
+        document.getElementById("factTitleZh").textContent = factZhText;
+        document.getElementById("factDescZh").textContent = "";
+        if (roastEl) {
+          roastEl.textContent = "";
+          roastEl.classList.add("d-none");
+        }
+      }
+
+      // 分類標籤與新聞來源
+      applyFactMeta(data);
+
+      document.getElementById("quoteEn").textContent = `“${data.quoteEn}”`;
+      const rawQuoteZh = String(data.quoteZh || "").replace(/\\n/g, '\n').trim();
+      const mainQuote = rawQuoteZh
+        .split(/\n+/)[0]
+        .replace(/💬\s*白話文翻譯[:：]?.*$/g, "")
+        .replace(/白話文翻譯[:：]?.*$/g, "")
+        .trim();
+      document.getElementById("quoteZh").textContent = `「${mainQuote}」`;
+      document.getElementById("author").textContent = `— ${data.author || '佚名'}`;
+
+      // 渲染按讚數與瀏覽數
+      document.getElementById("viewCountText").textContent = Math.max(1, data.views || 1);
+      
+      const factLikes = data.factLikes || 0;
+      const quoteLikes = data.quoteLikes || 0;
+      document.getElementById("factLikes").textContent = factLikes;
+      document.getElementById("quoteLikes").textContent = quoteLikes;
+
+      // 更新已按讚樣式
+      updateLikeBtnState('fact', isItemLiked('fact', data.date));
+      updateLikeBtnState('quote', isItemLiked('quote', data.date));
+
+    }
+
+    // 愛心切換處理 (支援點亮 +1 與收回 -1)
+    function handleLike(type, postIndex = 0) {
+      const data = historyList[currentIndex];
+      if (!data) return;
+
+      const dateStr = data.date;
+      const currentlyLiked = isItemLiked(type, dateStr, postIndex);
+      const isAdding = !currentlyLiked;
+
+      if (isAdding) {
+        markItemLiked(type, dateStr, postIndex, true);
+        
+        if (type === 'fact') {
+          data.factLikes = (data.factLikes || 0) + 1;
+          document.getElementById("factLikes").textContent = data.factLikes;
+          updateLikeBtnState('fact', true);
+        } else if (type === 'quote') {
+          data.quoteLikes = (data.quoteLikes || 0) + 1;
+          document.getElementById("quoteLikes").textContent = data.quoteLikes;
+          updateLikeBtnState('quote', true);
+        }
+        showToast("感謝您的愛心支持！🎉❤️");
+      } else {
+        markItemLiked(type, dateStr, postIndex, false);
+
+        if (type === 'fact') {
+          data.factLikes = Math.max(0, (data.factLikes || 1) - 1);
+          document.getElementById("factLikes").textContent = data.factLikes;
+          updateLikeBtnState('fact', false);
+        } else if (type === 'quote') {
+          data.quoteLikes = Math.max(0, (data.quoteLikes || 1) - 1);
+          document.getElementById("quoteLikes").textContent = data.quoteLikes;
+          updateLikeBtnState('quote', false);
+        }
+        showToast("已收回愛心 🤍");
+      }
+
+      // 後端非同步寫入 Google Sheet
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success && typeof res.likes === 'number') {
+            if (type === 'fact') {
+              data.factLikes = res.likes;
+              document.getElementById("factLikes").textContent = res.likes;
+            } else if (type === 'quote') {
+              data.quoteLikes = res.likes;
+              document.getElementById("quoteLikes").textContent = res.likes;
+            }
+          }
+        })
+        .toggleLike(type, dateStr, postIndex, isAdding);
+    }
+
+    // ==========================================
+    // 🍱 & 🍕 美食命運轉盤 (不分午晚餐，統一抽籤)
+    // ==========================================
+    var isSpinningFood = false;
+
+    var DEFAULT_FOOD_LIST = [
+      { name: "香酥排骨便當" },
+      { name: "清爽健康水煮餐" },
+      { name: "紅燒牛肉麵" },
+      { name: "麥當勞 / 肯德基速食" },
+      { name: "便利商店超值組合" },
+      { name: "乾拌麵配黑白切滷味" },
+      { name: "日式豬排咖哩飯" },
+      { name: "現煎鍋貼 / 鮮肉水餃" },
+      { name: "越式牛肉河粉" },
+      { name: "早午餐輕食盤" },
+      { name: "熱呼呼涮涮鍋 / 麻辣鍋" },
+      { name: "濃郁日式豚骨拉麵" },
+      { name: "韓式部隊鍋 / 烤肉" },
+      { name: "鹽酥雞 + 珍珠奶茶" },
+      { name: "居酒屋日式串燒" },
+      { name: "義大利麵 / 窯烤披薩" },
+      { name: "熱炒 100 配白飯" },
+      { name: "厚切牛排鐵板麵" },
+      { name: "夜市小吃大巡禮" },
+      { name: "回家吃溫暖家常菜" }
+    ];
+
+    function spinFoodWheel() {
+      if (isSpinningFood) return;
+      isSpinningFood = true;
+
+      const btn = document.getElementById("btnSpinFood");
+      const nameEl = document.getElementById("foodName");
+
+      btn.disabled = true;
+      btn.textContent = "🎲 命運轉動中...";
+
+      let list = DEFAULT_FOOD_LIST;
+      if (customFoodData && Array.isArray(customFoodData) && customFoodData.length > 0) {
+        list = customFoodData;
+      } else if (customFoodData && (customFoodData.lunch || customFoodData.dinner)) {
+        list = [ ...(customFoodData.lunch || []), ...(customFoodData.dinner || []) ];
+      }
+
+      let counter = 0;
+      const totalSteps = 15;
+      const intervalTime = 65;
+
+      const timer = setInterval(() => {
+        const randomItem = list[Math.floor(Math.random() * list.length)];
+        nameEl.textContent = randomItem.name || randomItem;
+        playChargeTickSound(450 + counter * 25);
+        counter++;
+
+        if (counter >= totalSteps) {
+          clearInterval(timer);
+          const finalItem = list[Math.floor(Math.random() * list.length)];
+          const finalName = finalItem.name || finalItem;
+          nameEl.textContent = finalName;
+          
+          btn.disabled = false;
+          btn.textContent = "🔄 不滿意？再抽一次！";
+          isSpinningFood = false;
+          playChargeTickSound(950);
+          showToast(`🍴 決定了！今天吃【${finalName}】！`);
+        }
+      }, intervalTime);
+    }
+
+    // 當同仁切換回網頁時，自動無感同步最新社群動態
+    window.addEventListener("focus", function() {
+      refreshFeedSilently();
+    });
+
+    function isItemLiked(type, dateStr, postIndex = 0) {
+      const key = `liked_${type}_${dateStr}_${postIndex}`;
+      return safeStorageGet(key) === 'true';
+    }
+
+    function markItemLiked(type, dateStr, postIndex = 0, liked = true) {
+      const key = `liked_${type}_${dateStr}_${postIndex}`;
+      if (liked) {
+        safeStorageSet(key, 'true');
+      } else {
+        safeStorageRemove(key);
+      }
+    }
+
+    function updateLikeBtnState(type, liked) {
+      const btn = document.getElementById(type === 'fact' ? 'btnLikeFact' : 'btnLikeQuote');
+      if (btn) {
+        const icon = btn.querySelector('.heart-icon');
+        if (liked) {
+          btn.classList.add('liked');
+          if (icon) {
+            icon.classList.remove('bi-heart');
+            icon.classList.add('bi-heart-fill');
+          }
+        } else {
+          btn.classList.remove('liked');
+          if (icon) {
+            icon.classList.remove('bi-heart-fill');
+            icon.classList.add('bi-heart');
+          }
+        }
+      }
+    }
+
+    function recordPageView() {
+      if (historyList && historyList.length > 0) {
+        const todayStr = historyList[0].date;
+        const sessionKey = `viewed_${todayStr}`;
+        if (!safeSessionGet(sessionKey)) {
+          safeSessionSet(sessionKey, 'true');
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+              .withSuccessHandler(function(res) {
+                if (res && res.success && res.todayViews) {
+                  historyList[0].views = res.todayViews;
+                  if (currentIndex === 0) {
+                    document.getElementById("viewCountText").textContent = res.todayViews;
+                  }
+                }
+              })
+              .incrementPageView(todayStr);
+          }
+        }
+      }
+    }
+
+    function stepDate(step) {
+      selectByIndex(currentIndex + step);
+    }
+
+    function onDatePickerChange() {
+      const selectedDate = document.getElementById("datePicker").value;
+      const targetIndex = historyList.findIndex(item => item.date === selectedDate);
+      if (targetIndex !== -1) {
+        selectByIndex(targetIndex);
+      } else {
+        showToast("該日期無資料，為您切換至最相近記錄");
+        selectByIndex(0);
+      }
+    }
+
+    // 🤪 今日奇葩真新聞 / 歷史知識：分類標籤 + 新聞原文連結
+    var FACT_CATEGORY_ICONS = {
+      "奇葩": "🤪",
+      "奇聞": "🤪",
+      "科技": "💻",
+      "保養": "🧴",
+      "投資": "📈",
+      "旅遊": "✈️"
+    };
+
+    function getFactMeta(data) {
+      const category = String((data && data.factCategory) || "").trim();
+      let icon = "💡";
+      Object.keys(FACT_CATEGORY_ICONS).forEach(k => {
+        if (category.indexOf(k) === 0) icon = FACT_CATEGORY_ICONS[k];
+      });
+      const rawUrl = String((data && data.factSourceUrl) || "").trim();
+      const sourceUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+      let sourceTitle = String((data && data.factSourceTitle) || "").trim();
+      if (sourceUrl && !sourceTitle) {
+        try { sourceTitle = new URL(sourceUrl).hostname.replace(/^www\./, ""); } catch (e) { sourceTitle = "外媒原文"; }
+      }
+      return {
+        icon: icon,
+        label: category ? (category.indexOf("今日") === 0 ? category : `今日${category}`) : "今日充電知識",
+        sourceUrl: sourceUrl,
+        sourceTitle: sourceTitle
+      };
+    }
+
+    function applyFactMeta(data) {
+      const meta = getFactMeta(data);
+      const iconEl = document.getElementById("factBadgeIcon");
+      const textEl = document.getElementById("factBadgeText");
+      const box = document.getElementById("factSourceBox");
+      const link = document.getElementById("factSourceLink");
+      if (iconEl) iconEl.textContent = meta.icon;
+      if (textEl) textEl.textContent = meta.label;
+      if (box && link) {
+        if (meta.sourceUrl) {
+          link.href = meta.sourceUrl;
+          link.textContent = meta.sourceTitle + " ↗";
+          box.classList.remove("d-none");
+        } else {
+          box.classList.add("d-none");
+        }
+      }
+    }
+
+    function copySection(type) {
+      const data = historyList[currentIndex];
+      if (!data) return;
+
+      let textToCopy = "";
+      if (type === 'fact') {
+        const factZhText = (data.funFactZh || data.jokeZh || "").trim().replace(/^[💡\s]+/gu, '');
+        const factEnText = (data.funFactEn || data.jokeEn || "").trim().replace(/^[💡\s]+/gu, '');
+        const meta = getFactMeta(data);
+        textToCopy = `【${meta.label}】\n${factZhText}\n\n${factEnText}`;
+        if (meta.sourceUrl) textToCopy += `\n\n來源：${meta.sourceTitle} ${meta.sourceUrl}`;
+      } else if (type === 'quote') {
+        const rawQuoteZh = String(data.quoteZh || "").replace(/\\n/g, '\n').trim();
+        const mainQuote = rawQuoteZh
+          .split(/\n+/)[0]
+          .replace(/💬\s*白話文翻譯[:：]?.*$/g, "")
+          .replace(/白話文翻譯[:：]?.*$/g, "")
+          .trim();
+        textToCopy = `【今日心靈充電】\n"${data.quoteEn}"\n「${mainQuote}」\n— ${data.author}`;
+      }
+
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast("已複製到剪貼簿！🎉");
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      if (el) el.textContent = msg;
+      const toastEl = document.getElementById('generalToast');
+      if (toastEl) {
+        const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2500 });
+        toast.show();
+      }
+    }
+
+    // ==========================================
+    // ⚡ 點擊閃電給電池充能
+    // ==========================================
+    var batteryLevel = 0;
+    var isFullCooling = false;
+
+    function handleLightningClick() {
+      if (isFullCooling) {
+        const overchargeQuotes = [
+          "⚠️ 警告：電量已過載 200%！快下班，別再充了！🤣",
+          "🔥 嗶嗶嗶！能量已達上限！請立刻離開辦公室！🚀",
+          "⚡ 電力超載中！小心頭髮要豎起來啦～😎⚡",
+          "💥 系統提示：您已被充成「皮卡丘」，十萬伏特發射！⚡🐭",
+          "🛑 不要再按啦～下班打卡機都要被你電壞了！📱💥"
+        ];
+        const randomOvercharge = overchargeQuotes[Math.floor(Math.random() * overchargeQuotes.length)];
+        showToast(randomOvercharge);
+        playChargeTickSound(1100);
+        return;
+      }
+
+      batteryLevel++;
+      const box = document.getElementById("batteryIconBox");
+      box.className = "energy-icon-box battery-box";
+
+      if (batteryLevel === 1) {
+        box.classList.add("charging-1");
+        box.title = "🔋 電量 20%";
+        playChargeTickSound(320);
+        showToast("⚡ 滋～充能 20%... 能量微幅回升！🔋");
+      } else if (batteryLevel === 2) {
+        box.classList.add("charging-2");
+        box.title = "🔋 電量 40%";
+        playChargeTickSound(450);
+        showToast("⚡ 滋滋～充能 40%... 精神漸漸來了！🔋");
+      } else if (batteryLevel === 3) {
+        box.classList.add("charging-3");
+        box.title = "🔋 電量 60%";
+        playChargeTickSound(600);
+        showToast("⚡ 滋滋滋～充能 60%... 戰力持續提升！🔋");
+      } else if (batteryLevel === 4) {
+        box.classList.add("charging-4");
+        box.title = "🔋 電量 80%";
+        playChargeTickSound(800);
+        showToast("⚡ 嗶嗶！充能 80%！即將滿格！🔋");
+      } else if (batteryLevel >= 5) {
+        box.classList.add("charged-full");
+        box.title = "🔋 電量 100% 滿載！";
+
+        triggerThunderEasterEgg(true);
+
+        isFullCooling = true;
+        setTimeout(() => {
+          batteryLevel = 0;
+          box.className = "energy-icon-box battery-box";
+          box.title = "🔋 電量指示儀 (當前 0%)";
+          isFullCooling = false;
+        }, 5000);
+      }
+    }
+
+    var audioCtx = null;
+    function triggerThunderEasterEgg(isFullCharge = false) {
+      document.body.classList.remove("thunder-shaking");
+      void document.body.offsetWidth;
+      document.body.classList.add("thunder-shaking");
+      setTimeout(() => document.body.classList.remove("thunder-shaking"), 500);
+
+      const flashEl = document.getElementById("lightningFlash");
+      if (flashEl) {
+        flashEl.classList.remove("flash");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("flash");
+        setTimeout(() => flashEl.classList.remove("flash"), 450);
+      }
+
+      playRealisticThunderSound();
+
+      if (isFullCharge) {
+        showToast("🔋 電量 100% 滿載！");
+      }
+    }
+
+    function playChargeTickSound(freq) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.12);
+
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.13);
+      } catch (e) {}
+    }
+
+    function playRealisticThunderSound() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const bufferSize = audioCtx.sampleRate * 1.6;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = buffer.getChannelData(0);
+
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.04 * white)) / 1.04;
+          lastOut = output[i];
+          output[i] *= 3.5;
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(450, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 1.4);
+
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.9, audioCtx.currentTime + 0.04);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+
+        whiteNoise.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        whiteNoise.start();
+        whiteNoise.stop(audioCtx.currentTime + 1.6);
+      } catch (e) {
+        console.log("Audio not allowed yet:", e);
+      }
+    }
+
+    // ==========================================
+    // 💬 同事社群牆：搜尋、排序、渲染與 IG / Threads 嵌入
+    // ==========================================
+    function handleSearchInput(val) {
+      searchQuery = String(val || "").trim();
+      const clearBtn = document.getElementById("btnClearSearch");
+      if (clearBtn) {
+        clearBtn.classList.toggle("d-none", !searchQuery);
+      }
+      renderFeed();
+    }
+
+    function clearSearch() {
+      searchQuery = "";
+      const input = document.getElementById("searchInput");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      const clearBtn = document.getElementById("btnClearSearch");
+      if (clearBtn) clearBtn.classList.add("d-none");
+      renderFeed();
+    }
+
+    function doesReplyMatchSearch(post, qLower) {
+      if (!qLower || !post.replies || !Array.isArray(post.replies)) return false;
+      return post.replies.some(r =>
+        String(r.author || "").toLowerCase().includes(qLower) ||
+        String(r.content || "").toLowerCase().includes(qLower)
+      );
+    }
+
+    function doesPostMatchSearch(post, qLower) {
+      if (!qLower) return true;
+      if (String(post.author || "").toLowerCase().includes(qLower)) return true;
+      if (String(post.content || "").toLowerCase().includes(qLower)) return true;
+
+      if (post.quoteData) {
+        if (String(post.quoteData.en || "").toLowerCase().includes(qLower)) return true;
+        if (String(post.quoteData.zh || "").toLowerCase().includes(qLower)) return true;
+        if (String(post.quoteData.quoteAuthor || "").toLowerCase().includes(qLower)) return true;
+      }
+
+      if (post.pollData && Array.isArray(post.pollData.options)) {
+        if (post.pollData.options.some(opt => String(opt.text || "").toLowerCase().includes(qLower))) {
+          return true;
+        }
+      }
+
+      if (doesReplyMatchSearch(post, qLower)) return true;
+      return false;
+    }
+
+    // ==========================================
+    // 💬 每日充電分頁：社群牆最新一則貼文 (完整內容，可直接按讚、留言)
+    // ==========================================
+    // 直接沿用社群牆的 buildPostHtml，所以按讚、留言、投票、顯示更多都和社群牆一模一樣
+    //
+    // 顯示哪一篇 (跟著上方選的日期走，和每日內容一樣以 09:00 為一期)：
+    //   1. 這一期 (所選日期 09:00 ～ 下一期 09:00) 有人發文 → 顯示這期最新的一篇
+    //   2. 這一期沒人發文 → 用社群牆「熱門」的加權算法，挑到這期為止最熱門的一篇
+    function getPreviewPeriod() {
+      const data = historyList[currentIndex];
+      if (!data || !data.date) return null;
+      const start = parseTimeMs(data.date + " 09:00:00");
+      const next = currentIndex > 0 ? historyList[currentIndex - 1] : null;
+      const end = next && next.date ? parseTimeMs(next.date + " 09:00:00") : Infinity;
+      return { start: start, end: end };
+    }
+
+    function getPostHotScore(post) {
+      // 和社群牆「熱門」分頁同一套公式：最後活動時間 + 每則留言 3.5 小時 + 每個讚 1.5 小時
+      const HOUR_MS = 3600 * 1000;
+      const active = Math.max(parseTimeMs(post.createdAt), parseTimeMs(post.lastActiveAt));
+      const replies = post.replies ? post.replies.length : (post.replyCount || 0);
+      const likes = Number(post.likes) || 0;
+      return active + (replies * 3.5 * HOUR_MS) + (likes * 1.5 * HOUR_MS);
+    }
+
+    function pickPreviewPost() {
+      const all = (feedPosts || []).slice();
+      const period = getPreviewPeriod();
+      if (!period) {
+        all.sort((a, b) => parseTimeMs(b.createdAt) - parseTimeMs(a.createdAt));
+        return { post: all[0], mode: "latest" };
+      }
+      const inPeriod = all.filter(p => {
+        const t = parseTimeMs(p.createdAt);
+        return t >= period.start && t < period.end;
+      });
+      if (inPeriod.length > 0) {
+        inPeriod.sort((a, b) => parseTimeMs(b.createdAt) - parseTimeMs(a.createdAt));
+        return { post: inPeriod[0], mode: "latest" };
+      }
+      const pool = all.filter(p => parseTimeMs(p.createdAt) < period.end);
+      pool.sort((a, b) => getPostHotScore(b) - getPostHotScore(a));
+      return { post: pool[0], mode: "hot" };
+    }
+
+    function renderFeedPreview() {
+      const box = document.getElementById("feedPreviewList");
+      if (!box) return;
+      const picked = pickPreviewPost();
+      const post = picked.post;
+      const moreEl = document.getElementById("feedPreviewMore");
+      const hintEl = document.getElementById("feedPreviewHint");
+      if (hintEl) {
+        const cur = historyList[currentIndex];
+        const from = cur && cur.date ? `${cur.date.substring(5).replace("-", "/")} 09:00 後` : "最近";
+        hintEl.textContent = !post ? "" : (picked.mode === "hot" ? `🔥 ${from}還沒人發文，送上熱門精選` : `📌 ${from}的最新貼文`);
+      }
+
+      if (!post) {
+        box.innerHTML = `
+          <div class="feed-preview-empty">
+            社群牆還沒有貼文<br>
+            <button type="button" class="feed-preview-cta" onclick="switchMainView('social')">搶先分享第一篇 ✨</button>
+          </div>`;
+        if (moreEl) moreEl.classList.add("d-none");
+        return;
+      }
+
+      // 文章 id 加前綴，避免和社群牆上同一篇貼文的 id 撞在一起
+      const html = buildPostHtml(post).replace(`id="post_${escapeAttr(post.postId)}"`, `id="preview_post_${escapeAttr(post.postId)}"`);
+      const oldArticle = box.querySelector("article.thread-item");
+      const samePost = oldArticle && box.getAttribute("data-post-id") === post.postId;
+      const oldMedia = samePost ? Array.from(oldArticle.querySelectorAll(".thread-main-col > .social-embed-box, .thread-main-col > .thread-media-box")) : [];
+
+      if (samePost && oldMedia.length > 0) {
+        // 同一篇貼文只是按讚 / 留言：保留原本的 Threads / IG / 影片框不動，避免每按一次就重新載入
+        const temp = document.createElement("div");
+        temp.innerHTML = html;
+        const newArticle = temp.querySelector("article.thread-item");
+        const newLeft = newArticle.querySelector(".thread-left-col");
+        oldArticle.querySelector(".thread-left-col").replaceWith(newLeft);
+
+        const oldMain = oldArticle.querySelector(".thread-main-col");
+        Array.from(oldMain.children).forEach(el => { if (oldMedia.indexOf(el) < 0) el.remove(); });
+        const firstMedia = oldMedia[0];
+        let afterMedia = false;
+        Array.from(newArticle.querySelector(".thread-main-col").children).forEach(el => {
+          const isMedia = el.classList.contains("social-embed-box") || el.classList.contains("thread-media-box");
+          if (isMedia) { afterMedia = true; return; }
+          if (afterMedia) oldMain.appendChild(el);
+          else oldMain.insertBefore(el, firstMedia);
+        });
+      } else {
+        box.innerHTML = html;
+        box.setAttribute("data-post-id", post.postId);
+        if (/social-embed-box/.test(html)) triggerEmbedScripts();
+      }
+
+      if (moreEl) {
+        moreEl.classList.remove("d-none");
+      }
+    }
+
+    function switchFeedTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabForYou").classList.toggle("active", tab === "foryou");
+      document.getElementById("tabLatest").classList.toggle("active", tab === "latest");
+      renderFeed();
+    }
+
+    function parseTimeMs(timeStr) {
+      if (!timeStr) return 0;
+      const normalized = String(timeStr).trim().replace(/\//g, "-").replace(" ", "T");
+      const ms = Date.parse(normalized);
+      return isNaN(ms) ? 0 : ms;
+    }
+
+    function getSortedPosts() {
+      const qLower = searchQuery.toLowerCase();
+      const list = (feedPosts || []).filter(post => doesPostMatchSearch(post, qLower));
+
+      if (currentTab === "latest") {
+        return list.sort((a, b) => parseTimeMs(b.createdAt) - parseTimeMs(a.createdAt));
+      }
+
+      const HOUR_MS = 3600 * 1000;
+      return list.sort((a, b) => {
+        const createdA = parseTimeMs(a.createdAt);
+        const activeA = Math.max(createdA, parseTimeMs(a.lastActiveAt));
+        const repliesA = (a.replies ? a.replies.length : (a.replyCount || 0));
+        const likesA = Number(a.likes) || 0;
+        const scoreA = activeA + (repliesA * 3.5 * HOUR_MS) + (likesA * 1.5 * HOUR_MS);
+
+        const createdB = parseTimeMs(b.createdAt);
+        const activeB = Math.max(createdB, parseTimeMs(b.lastActiveAt));
+        const repliesB = (b.replies ? b.replies.length : (b.replyCount || 0));
+        const likesB = Number(b.likes) || 0;
+        const scoreB = activeB + (repliesB * 3.5 * HOUR_MS) + (likesB * 1.5 * HOUR_MS);
+
+        return scoreB - scoreA;
+      });
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("threadsFeedList");
+      const banner = document.getElementById("searchStatusBanner");
+      if (!container) return;
+
+      updateSocialPostCountBadge();
+      const sorted = getSortedPosts();
+
+      if (banner) {
+        if (searchQuery) {
+          banner.classList.remove("d-none");
+          banner.innerHTML = `
+            <span>🔍 搜尋「<strong>${escapeHtml(searchQuery)}</strong>」找到 <strong>${sorted.length}</strong> 則相關貼文或留言</span>
+            <button type="button" class="btn btn-sm text-primary fw-bold p-0 text-decoration-underline" onclick="clearSearch()">顯示全部</button>
+          `;
+        } else {
+          banner.classList.add("d-none");
+          banner.innerHTML = "";
+        }
+      }
+
+      if (sorted.length === 0) {
+        if (searchQuery) {
+          container.innerHTML = `
+            <div class="card card-glass text-center py-5">
+              <div style="font-size: 2.2rem;" class="mb-2">🔍</div>
+              <div class="fw-bold text-dark">找不到包含「${escapeHtml(searchQuery)}」的貼文或留言</div>
+              <div class="small text-muted mt-2">試試其他關鍵字，或點擊下方按鈕返回全部動態</div>
+              <div class="mt-3">
+                <button type="button" class="btn-post-pill" onclick="clearSearch()">清除搜尋條件</button>
+              </div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="card card-glass text-center py-5">
+              <div style="font-size: 2.2rem;" class="mb-2">✨</div>
+              <div class="fw-bold text-dark">目前還沒有社群貼文</div>
+              <div class="small text-muted mt-1">點擊上方「今天有什麼趣事、美食或 IG / Threads 好文想分享嗎？」搶先發布第一篇吧！</div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      container.innerHTML = sorted.map(post => buildPostHtml(post)).join("");
+      triggerEmbedScripts();
+    }
+
+    function buildPostHtml(post) {
+      const isOfficial = (post.type === "quote");
+      const avatarInfo = extractAvatarSymbol(post.author, isOfficial);
+      const timeLabel = formatRelativeTime(post.createdAt);
+      const isLiked = safeStorageGet(`thread_like_post_${post.postId}`) === "true";
+      const replies = post.replies || [];
+      const replyCount = replies.length;
+      const qLower = searchQuery.toLowerCase();
+      const isExpanded = expandedPostIds.has(post.postId) || (qLower !== "" && doesReplyMatchSearch(post, qLower));
+
+      // 1. 正文或官方名言卡片 (已移除白話文翻譯)
+      let bodyHtml = "";
+      if (isOfficial && post.quoteData) {
+        const qEn = highlightText(post.quoteData.en || "");
+        const rawZh = String(post.quoteData.zh || "").replace(/\\n/g, "\n").trim();
+        const mainZh = rawZh
+          .split(/\n+/)[0]
+          .replace(/💬\s*白話文翻譯[:：]?.*$/g, "")
+          .replace(/白話文翻譯[:：]?.*$/g, "")
+          .trim();
+        const qAuthor = highlightText(post.quoteData.quoteAuthor || "Unknown");
+
+        bodyHtml = `
+          <div class="p-3 rounded-4 mb-2" style="background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.06);">
+            ${qEn ? `<div class="quote-en" style="font-size: 1.05rem;">“${qEn}”</div>` : ""}
+            <div class="quote-zh" style="font-size: 1rem;">「${highlightText(mainZh)}」</div>
+            <div class="text-end author-tag mt-2" style="font-size: 0.9rem;">— ${qAuthor}</div>
+          </div>
+        `;
+      } else if (post.content) {
+        bodyHtml = `<div class="thread-content">${buildCollapsibleContentHtml(post.postId, post.content)}</div>`;
+      }
+
+      // 2. 媒體區塊 (支援 IG / Threads / YouTube / 影片 / 圖片；若 mediaSrc 為空但內文含 IG/Threads/YT 網址也自動嵌入顯示！)
+      let effectiveMediaType = post.mediaType || "";
+      let effectiveMediaSrc = post.mediaSrc || "";
+      if (!effectiveMediaSrc && post.content) {
+        const detected = detectEmbeddableUrlFromText(post.content);
+        if (detected) {
+          effectiveMediaType = detected.type;
+          effectiveMediaSrc = detected.url;
+        }
+      }
+      const mediaHtml = buildMediaHtml(effectiveMediaType, effectiveMediaSrc);
+
+      // 3. 投票區塊
+      const pollHtml = post.pollData ? buildPollHtml(post.postId, post.pollData) : "";
+
+      // 4. 展開式留言串區塊
+      const repliesHtml = buildRepliesDrawerHtml(post, isExpanded);
+
+      return `
+        <article class="card card-glass thread-item" id="post_${escapeAttr(post.postId)}">
+          <div class="thread-layout">
+            <div class="thread-left-col">
+              <div class="thread-avatar">${avatarInfo}</div>
+              ${(replyCount > 0 || isExpanded) ? '<div class="thread-line"></div>' : ''}
+            </div>
+
+            <div class="thread-main-col">
+              <div class="thread-header">
+                <div class="thread-author-wrap">
+                  <span class="thread-author-name">${highlightText(post.author)}</span>
+                  ${isOfficial ? '<span class="badge bg-warning text-dark rounded-pill" style="font-size:0.72rem;">⚡ 每日名言</span>' : ''}
+                </div>
+                <span class="thread-time">${timeLabel}</span>
+              </div>
+
+              ${bodyHtml}
+              ${mediaHtml}
+              ${pollHtml}
+
+              <div class="thread-actions">
+                <button
+                  type="button"
+                  class="action-icon-btn ${isLiked ? 'liked' : ''}"
+                  onclick="toggleLikePost('${escapeAttr(post.postId)}')"
+                >
+                  <i class="bi ${isLiked ? 'bi-heart-fill' : 'bi-heart'}"></i>
+                  <span>${post.likes > 0 ? post.likes : '讚'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="action-icon-btn"
+                  onclick="toggleRepliesDrawer('${escapeAttr(post.postId)}')"
+                >
+                  <i class="bi bi-chat-dots"></i>
+                  <span>${replyCount > 0 ? replyCount : '留言'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="action-icon-btn"
+                  onclick="copyPostContent('${escapeAttr(post.postId)}')"
+                  title="複製貼文"
+                >
+                  <i class="bi bi-share"></i>
+                </button>
+              </div>
+
+              ${repliesHtml}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ==========================================
+    // 🔗 解析 Instagram / Threads / YouTube 網址與內嵌播放器
+    // ==========================================
+    function extractInstagramEmbedInfo(url) {
+      if (!url) return null;
+      var match = String(url).match(/(?:instagram\.com|instagr\.am)\/(?:[a-zA-Z0-9._]+\/)?(p|reel|reels|tv)\/([a-zA-Z0-9_-]+)/i);
+      if (!match) return null;
+      var kind = match[1].toLowerCase();
+      if (kind === "reels") kind = "reel";
+      var shortcode = match[2];
+      return {
+        kind: kind,
+        shortcode: shortcode,
+        embedUrl: "https://www.instagram.com/" + kind + "/" + shortcode + "/embed/captioned/",
+        cleanUrl: "https://www.instagram.com/" + kind + "/" + shortcode + "/"
+      };
+    }
+
+    function extractThreadsEmbedInfo(url) {
+      if (!url) return null;
+      var clean = String(url).trim().replace(/[),.!?;:'"]+$/, "");
+      var m = clean.match(/(https?:\/\/(?:www\.)?threads\.(?:net|com)\/[^\s<]+)/i);
+      if (!m) return null;
+      var fullUrl = m[1].replace(/[),.!?;:'"]+$/, "");
+
+      // 1. 標準貼文格式 (@username/post/CODE 或 /t/CODE)
+      var mPost = fullUrl.match(/\/(?:(@[a-zA-Z0-9._]+)\/post|t)\/([a-zA-Z0-9_-]+)/i);
+      if (mPost) {
+        var userPart = mPost[1];
+        var code = mPost[2];
+        var user = userPart ? userPart.replace(/^@/, "") : "";
+        var cleanUrl = user ? ("https://www.threads.com/@" + user + "/post/" + code) : ("https://www.threads.com/t/" + code);
+        return {
+          isShare: false,
+          user: user,
+          code: code,
+          cleanUrl: cleanUrl
+        };
+      }
+
+      // 2. 分享短連結格式 (/share/CODE)
+      var mShare = fullUrl.match(/\/share\/([a-zA-Z0-9_-]+)/i);
+      if (mShare) {
+        return {
+          isShare: true,
+          user: "",
+          code: mShare[1],
+          cleanUrl: fullUrl
+        };
+      }
+
+      // 3. 一般 Threads 頁面
+      return {
+        isShare: true,
+        user: "",
+        code: "",
+        cleanUrl: fullUrl
+      };
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = String(url).match(regExp);
+      return match ? match[1] : null;
+    }
+
+    // 從純文字中自動偵測第一個可內嵌的 IG / Threads / YouTube 網址
+    function detectEmbeddableUrlFromText(text) {
+      if (!text) return null;
+      const urls = String(text).match(/https?:\/\/[^\s<]+/g);
+      if (!urls) return null;
+      for (let rawUrl of urls) {
+        const u = rawUrl.replace(/[),.!?;:'"]+$/, "");
+        if (extractInstagramEmbedInfo(u)) return { type: "instagram", url: u };
+        if (extractThreadsEmbedInfo(u)) return { type: "threads", url: u };
+        if (extractYouTubeId(u)) return { type: "youtube", url: u };
+      }
+      return null;
+    }
+
+    // 自動接收 Instagram / Threads 內嵌 iframe 傳來的高度調整訊息
+    window.addEventListener("message", function(e) {
+      if (!e || !e.origin) return;
+      const iframes = document.querySelectorAll(".social-embed-iframe");
+      if (!iframes.length) return;
+
+      // 1. Threads embed postMessage (直接回傳高度數字)
+      if (e.origin.includes("threads.net") || e.origin.includes("threads.com")) {
+        const h = parseInt(e.data, 10);
+        if (!isNaN(h) && h > 150) {
+          iframes.forEach(iframe => {
+            if (iframe.contentWindow === e.source) {
+              iframe.style.height = (h + 16) + "px";
+            }
+          });
+        }
+      }
+
+      // 2. Instagram embed postMessage (JSON {"type":"MEASURE","details":{"height":...}})
+      if (e.origin.includes("instagram.com")) {
+        try {
+          const msg = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+          if (msg && msg.type === "MEASURE" && msg.details && msg.details.height) {
+            const h = parseInt(msg.details.height, 10);
+            if (!isNaN(h) && h > 200) {
+              iframes.forEach(iframe => {
+                if (iframe.contentWindow === e.source) {
+                  iframe.style.height = (h + 20) + "px";
+                }
+              });
+            }
+          }
+        } catch (err) {}
+      }
+    });
+
+    function triggerEmbedScripts() {
+      if (window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === "function") {
+        try {
+          window.instgrm.Embeds.process();
+        } catch (e) {}
+      } else {
+        const oldScript = document.getElementById("threadsEmbedScript");
+        if (oldScript) oldScript.remove();
+        const script = document.createElement("script");
+        script.id = "threadsEmbedScript";
+        script.src = "https://www.threads.com/embed.js";
+        script.async = true;
+        script.onload = function() {
+          if (window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === "function") {
+            try { window.instgrm.Embeds.process(); } catch (e) {}
+          }
+        };
+        document.body.appendChild(script);
+      }
+    }
+
+    function buildMediaHtml(mediaType, mediaSrc) {
+      if (!mediaSrc) return "";
+      const src = String(mediaSrc).trim();
+
+      // 1. 檢查是否為 Instagram 貼文或 Reel
+      const igInfo = extractInstagramEmbedInfo(src);
+      if (mediaType === "instagram" || igInfo) {
+        if (igInfo) {
+          return `
+            <div class="social-embed-box">
+              <iframe
+                class="social-embed-iframe ig-embed"
+                src="${escapeAttr(igInfo.embedUrl)}"
+                allowtransparency="true"
+                allowfullscreen="true"
+                frameborder="0"
+                scrolling="no"
+                loading="lazy"
+              ></iframe>
+              <div class="social-embed-footer">
+                <span><i class="bi bi-instagram text-danger me-1"></i> Instagram 貼文預覽</span>
+                <a href="${escapeAttr(igInfo.cleanUrl)}" target="_blank" rel="noopener noreferrer">
+                  在 IG 開啟原貼文 <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 2. 檢查是否為 Threads 貼文 (Meta 官方 Blockquote + 智慧卡片)
+      const threadsInfo = extractThreadsEmbedInfo(src);
+      if (mediaType === "threads" || threadsInfo) {
+        if (threadsInfo) {
+          const userDisplay = threadsInfo.user ? ("@" + threadsInfo.user) : "Threads 串文";
+          const blockquoteHtml = (!threadsInfo.isShare && threadsInfo.code)
+            ? `<blockquote
+                class="text-post-media"
+                data-text-post-permalink="${escapeAttr(threadsInfo.cleanUrl)}"
+                data-text-post-version="0"
+              >
+                <a href="${escapeAttr(threadsInfo.cleanUrl)}" target="_blank" rel="noopener noreferrer"></a>
+              </blockquote>`
+            : `<div class="threads-fallback-card p-3 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                  <span style="display:inline-flex; width:36px; height:36px; border-radius:50%; background:#000000; color:#ffffff; align-items:center; justify-content:center; font-weight:900; font-size:1.15rem;">@</span>
+                  <div>
+                    <div class="fw-bold text-dark" style="font-size:0.95rem;">${escapeHtml(userDisplay)}</div>
+                    <small class="text-muted" style="font-size:0.8rem;">Threads 串文分享連結 · 點擊即可直接開啟</small>
+                  </div>
+                </div>
+                <a href="${escapeAttr(threadsInfo.cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-dark rounded-pill px-3" style="font-size:0.82rem;">
+                  開啟貼文 <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+              </div>`;
+
+          return `
+            <div class="social-embed-box threads-box my-2">
+              ${blockquoteHtml}
+            </div>
+          `;
+        }
+      }
+
+      // 3. 檢查是否為 YouTube 網址
+      const ytId = extractYouTubeId(src);
+      if (mediaType === "youtube" || ytId) {
+        if (ytId) {
+          const ytUrl = "https://www.youtube.com/embed/" + escapeAttr(ytId);
+          return `
+            <div class="thread-media-box">
+              <iframe
+                class="thread-media-iframe"
+                src="${ytUrl}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+          `;
+        }
+      }
+
+      // 4. 影片 (Google Drive 影片或外部 MP4/WebM)
+      if (mediaType === "video" || /\.(mp4|webm|mov)(\?.*)?$/i.test(src)) {
+        if (src.startsWith("http")) {
+          return `
+            <div class="thread-media-box">
+              <video class="thread-media-video" src="${escapeAttr(src)}" controls playsinline preload="metadata"></video>
+            </div>
+          `;
+        } else {
+          const driveVideoUrl = "https://drive.google.com/file/d/" + escapeAttr(src) + "/preview";
+          return `
+            <div class="thread-media-box">
+              <iframe
+                class="thread-media-iframe"
+                src="${driveVideoUrl}"
+                allow="autoplay; fullscreen"
+                loading="lazy"
+              ></iframe>
+            </div>
+          `;
+        }
+      }
+
+      // 5. 圖片 (Google Drive File ID 或真正圖片檔案副檔名)
+      const isActualImage = (mediaType === "image") || /\.(jpeg|jpg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(src) || /^[a-zA-Z0-9_-]{25,}$/.test(src);
+      if (isActualImage) {
+        const imgUrl = src.startsWith("http")
+          ? src
+          : ("https://lh3.googleusercontent.com/d/" + src);
+
+        return `
+          <div class="thread-media-box">
+            <img
+              src="${escapeAttr(imgUrl)}"
+              class="thread-media-img"
+              alt="貼文附圖"
+              loading="lazy"
+              onclick="openImageLightbox('${escapeAttr(imgUrl)}')"
+              onerror="this.onerror=null; this.closest('.thread-media-box').style.display='none';"
+            >
+          </div>
+        `;
+      }
+
+      // 6. 一般外部網址 (以乾淨優雅的超連結預覽卡片呈現，絕不破圖)
+      return `
+        <div class="social-embed-box p-3 my-2 bg-light border rounded-3">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 text-truncate">
+              <i class="bi bi-link-45deg fs-4 text-primary"></i>
+              <span class="text-truncate fw-bold text-dark">${escapeHtml(src)}</span>
+            </div>
+            <a href="${escapeAttr(src)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0">
+              開啟連結 <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function openImageLightbox(imgUrl) {
+      const img = document.getElementById("lightboxImg");
+      if (!img) return;
+      img.src = imgUrl;
+      const modal = new bootstrap.Modal(document.getElementById("imageLightboxModal"));
+      modal.show();
+    }
+
+    // ==========================================
+    // 📊 貼文投票組件渲染與互動
+    // ==========================================
+    function buildPollHtml(postId, pollData) {
+      if (!pollData || !Array.isArray(pollData.options) || pollData.options.length === 0) return "";
+
+      const votedIdxStr = safeStorageGet(`thread_poll_${postId}`);
+      const hasVoted = (votedIdxStr !== null && votedIdxStr !== "");
+      const votedIdx = hasVoted ? Number(votedIdxStr) : -1;
+
+      const totalVotes = pollData.options.reduce((sum, opt) => sum + (Number(opt.votes) || 0), 0);
+
+      const optionsHtml = pollData.options.map((opt, idx) => {
+        const votes = Number(opt.votes) || 0;
+        const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+        const isSelected = (votedIdx === idx);
+
+        return `
+          <button
+            type="button"
+            class="thread-poll-option ${isSelected ? 'voted-choice' : ''}"
+            ${hasVoted ? 'disabled' : ''}
+            onclick="handleVotePoll('${escapeAttr(postId)}', ${idx})"
+          >
+            ${hasVoted ? `<div class="poll-bar-fill" style="width: ${pct}%;"></div>` : ''}
+            <div class="poll-option-content">
+              <span>${highlightText(opt.text)} ${isSelected ? '✓' : ''}</span>
+              ${hasVoted ? `<span class="poll-pct-label">${pct}% (${votes}票)</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="thread-poll-box">
+          ${optionsHtml}
+          <div class="poll-meta-footer">
+            🗳️ 共 ${totalVotes} 票 · ${hasVoted ? '您已完成投票' : '點選選項即可投票'}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleVotePoll(postId, optionIndex) {
+      if (safeStorageGet(`thread_poll_${postId}`) !== null) return;
+      safeStorageSet(`thread_poll_${postId}`, String(optionIndex));
+
+      const post = feedPosts.find(p => p.postId === postId);
+      if (post && post.pollData && post.pollData.options && post.pollData.options[optionIndex]) {
+        post.pollData.options[optionIndex].votes = (Number(post.pollData.options[optionIndex].votes) || 0) + 1;
+        renderFeed();
+      }
+
+      showToast("🗳️ 已投出神聖一票！");
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && res.pollData && post) {
+              post.pollData = res.pollData;
+              renderFeed();
+            }
+          })
+          .voteThreadPoll(postId, optionIndex);
+      }
+    }
+
+    // ==========================================
+    // 💬 展開式留言串與即時回覆
+    // ==========================================
+    function buildRepliesDrawerHtml(post, isExpanded) {
+      if (!isExpanded) return "";
+
+      const replies = post.replies || [];
+      const savedAuthor = safeStorageGet("threads_user_nickname") || "";
+
+      const replyListHtml = replies.length > 0
+        ? replies.map(r => {
+            const av = extractAvatarSymbol(r.author, false);
+            const rLiked = safeStorageGet(`thread_like_reply_${r.replyId}`) === "true";
+            return `
+              <div class="reply-item">
+                <div class="reply-avatar">${av}</div>
+                <div class="reply-body">
+                  <div class="reply-header">
+                    <span class="reply-author">${highlightText(r.author)}</span>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="reply-time">${formatRelativeTime(r.createdAt)}</span>
+                      <button
+                        type="button"
+                        class="action-icon-btn p-1 m-0 ${rLiked ? 'liked' : ''}"
+                        style="font-size: 0.78rem;"
+                        onclick="toggleLikeReply('${escapeAttr(post.postId)}', '${escapeAttr(r.replyId)}')"
+                      >
+                        <i class="bi ${rLiked ? 'bi-heart-fill' : 'bi-heart'}" style="font-size: 0.85rem;"></i>
+                        <span>${r.likes > 0 ? r.likes : ''}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="reply-text">${formatPostContentText(r.content)}</div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="small text-muted py-2">還沒有人留言，搶先留下一句話吧 👇</div>`;
+
+      return `
+        <div class="thread-replies-drawer">
+          <div id="replyList_${escapeAttr(post.postId)}">
+            ${replyListHtml}
+          </div>
+
+          <form onsubmit="handleReplySubmit(event, '${escapeAttr(post.postId)}')" class="mt-2">
+            <div class="d-flex gap-2 mb-2">
+              <input
+                type="text"
+                id="replyAuthor_${escapeAttr(post.postId)}"
+                class="form-control form-control-sm light-social-input"
+                style="max-width: 220px; font-size: 0.82rem;"
+                placeholder="您的暱稱 (留空自動派發趣味稱呼)"
+                value="${escapeAttr(savedAuthor)}"
+                maxlength="25"
+              >
+            </div>
+            <div class="reply-compose-box">
+              <input
+                type="text"
+                id="replyInput_${escapeAttr(post.postId)}"
+                class="reply-input"
+                placeholder="回覆 ${escapeAttr(post.author)}..."
+                maxlength="250"
+                required
+              >
+              <button
+                type="submit"
+                id="btnReply_${escapeAttr(post.postId)}"
+                class="btn-post-pill"
+              >
+                <i class="bi bi-send-fill" style="font-size: 0.76rem;"></i> 回覆
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function toggleRepliesDrawer(postId) {
+      if (expandedPostIds.has(postId)) {
+        expandedPostIds.delete(postId);
+      } else {
+        expandedPostIds.add(postId);
+      }
+      renderFeed();
+
+      if (expandedPostIds.has(postId)) {
+        setTimeout(() => {
+          const scope = currentMainView === "social" ? "#socialViewContainer" : "#feedPreviewCard";
+          const input = document.querySelector(`${scope} [id="replyInput_${postId}"]`);
+          if (input) input.focus();
+        }, 50);
+      }
+    }
+
+    function handleReplySubmit(e, postId) {
+      e.preventDefault();
+      // 從送出的這個表單裡找欄位 (同一篇貼文可能同時出現在社群牆和每日充電的預覽卡)
+      const form = e.target;
+      const inputEl = form.querySelector(".reply-input");
+      const authorEl = form.querySelector(`[id^="replyAuthor_"]`);
+      const btnEl = form.querySelector('button[type="submit"]');
+      if (!inputEl) return;
+
+      const content = inputEl.value.trim();
+      if (!content) return;
+
+      let author = authorEl ? authorEl.value.trim() : "";
+      if (author) {
+        safeStorageSet("threads_user_nickname", author);
+      } else {
+        author = CLIENT_FUNNY_NICKNAMES[Math.floor(Math.random() * CLIENT_FUNNY_NICKNAMES.length)];
+      }
+
+      if (btnEl) btnEl.disabled = true;
+      inputEl.value = "";
+
+      const post = feedPosts.find(p => p.postId === postId);
+      const nowStr = getNowFormattedStr();
+      const tempReply = {
+        replyId: "TEMP_" + Date.now(),
+        postId: postId,
+        createdAt: nowStr,
+        author: author,
+        content: content,
+        likes: 0
+      };
+
+      if (post) {
+        if (!post.replies) post.replies = [];
+        post.replies.push(tempReply);
+        post.replyCount = post.replies.length;
+        post.lastActiveAt = nowStr;
+        expandedPostIds.add(postId);
+        renderFeed();
+      }
+
+      showToast(`💬 已以「${author}」身分回覆！`);
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && res.reply && post) {
+              const idx = post.replies.findIndex(r => r.replyId === tempReply.replyId);
+              if (idx !== -1) post.replies[idx] = res.reply;
+              renderFeed();
+            }
+          })
+          .addThreadReply(postId, author, content);
+      }
+    }
+
+    function toggleLikePost(postId) {
+      const post = feedPosts.find(p => p.postId === postId);
+      if (!post) return;
+
+      const key = `thread_like_post_${postId}`;
+      const currentlyLiked = safeStorageGet(key) === "true";
+      const isAdding = !currentlyLiked;
+
+      if (isAdding) {
+        safeStorageSet(key, "true");
+        post.likes = (Number(post.likes) || 0) + 1;
+      } else {
+        safeStorageRemove(key);
+        post.likes = Math.max(0, (Number(post.likes) || 1) - 1);
+      }
+
+      renderFeed();
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && typeof res.likes === "number") {
+              post.likes = res.likes;
+              renderFeed();
+            }
+          })
+          .toggleThreadLike("post", postId, isAdding);
+      }
+    }
+
+    function toggleLikeReply(postId, replyId) {
+      const post = feedPosts.find(p => p.postId === postId);
+      if (!post || !post.replies) return;
+      const reply = post.replies.find(r => r.replyId === replyId);
+      if (!reply) return;
+
+      const key = `thread_like_reply_${replyId}`;
+      const currentlyLiked = safeStorageGet(key) === "true";
+      const isAdding = !currentlyLiked;
+
+      if (isAdding) {
+        safeStorageSet(key, "true");
+        reply.likes = (Number(reply.likes) || 0) + 1;
+      } else {
+        safeStorageRemove(key);
+        reply.likes = Math.max(0, (Number(reply.likes) || 1) - 1);
+      }
+
+      renderFeed();
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && typeof res.likes === "number") {
+              reply.likes = res.likes;
+              renderFeed();
+            }
+          })
+          .toggleThreadLike("reply", replyId, isAdding);
+      }
+    }
+
+    // ==========================================
+    // ✍️ 撰寫新貼文 (文字 / 圖片 / 影片 / IG / Threads / 投票)
+    // ==========================================
+    function openComposeModal() {
+      const modalEl = document.getElementById("createPostModal");
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+      setTimeout(() => {
+        document.getElementById("postContentInput").focus();
+      }, 200);
+    }
+
+    function rollRandomNickname() {
+      const randomName = CLIENT_FUNNY_NICKNAMES[Math.floor(Math.random() * CLIENT_FUNNY_NICKNAMES.length)];
+      const input = document.getElementById("postAuthorInput");
+      input.value = randomName;
+      updateComposerAvatar();
+    }
+
+    function updateComposerAvatar() {
+      const val = document.getElementById("postAuthorInput").value.trim();
+      const emoji = extractAvatarSymbol(val || "🦊", false);
+      const preview = document.getElementById("composerAvatarPreview");
+      const quickAvatar = document.getElementById("quickComposeAvatar");
+      if (preview) preview.textContent = emoji;
+      if (quickAvatar) quickAvatar.textContent = emoji;
+    }
+
+    function toggleMediaUrlBox() {
+      const box = document.getElementById("mediaUrlBox");
+      const btn = document.getElementById("btnToggleUrl");
+      const isHidden = box.classList.contains("d-none");
+      if (isHidden) {
+        clearSelectedMedia();
+        box.classList.remove("d-none");
+        btn.classList.add("active");
+        document.getElementById("mediaUrlInput").focus();
+      } else {
+        box.classList.add("d-none");
+        btn.classList.remove("active");
+        document.getElementById("mediaUrlInput").value = "";
+        clearSelectedMedia();
+      }
+    }
+
+    // 當同仁直接在內文框貼上 IG / Threads / YouTube 網址時，自動偵測並即時預覽貼文
+    function onPostContentInput() {
+      if (pendingMediaFile) return;
+      const urlInputVal = document.getElementById("mediaUrlInput").value.trim();
+      if (urlInputVal) return;
+
+      const content = document.getElementById("postContentInput").value;
+      const detected = detectEmbeddableUrlFromText(content);
+      const previewContainer = document.getElementById("mediaPreviewContainer");
+      const previewInner = document.getElementById("mediaPreviewInner");
+
+      if (detected) {
+        pendingMediaType = detected.type;
+        previewInner.innerHTML = buildMediaHtml(detected.type, detected.url);
+        previewContainer.classList.remove("d-none");
+        triggerEmbedScripts();
+      } else {
+        previewContainer.classList.add("d-none");
+        previewInner.innerHTML = "";
+        pendingMediaType = "";
+      }
+    }
+
+    function onMediaUrlChange() {
+      const url = document.getElementById("mediaUrlInput").value.trim();
+      const previewContainer = document.getElementById("mediaPreviewContainer");
+      const previewInner = document.getElementById("mediaPreviewInner");
+
+      if (!url) {
+        previewContainer.classList.add("d-none");
+        previewInner.innerHTML = "";
+        pendingMediaType = "";
+        onPostContentInput();
+        return;
+      }
+
+      if (extractInstagramEmbedInfo(url)) {
+        pendingMediaType = "instagram";
+      } else if (extractThreadsEmbedInfo(url)) {
+        pendingMediaType = "threads";
+      } else if (extractYouTubeId(url)) {
+        pendingMediaType = "youtube";
+      } else if (/\.(mp4|webm|mov)(\?.*)?$/i.test(url)) {
+        pendingMediaType = "video";
+      } else if (/\.(jpeg|jpg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(url) || /^[a-zA-Z0-9_-]{25,}$/.test(url)) {
+        pendingMediaType = "image";
+      } else {
+        pendingMediaType = "link";
+      }
+
+      previewInner.innerHTML = buildMediaHtml(pendingMediaType, url);
+      previewContainer.classList.remove("d-none");
+      triggerEmbedScripts();
+    }
+
+    function handleMediaFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const isImage = file.type.startsWith("image/");
+      const isVideo = file.type.startsWith("video/");
+      if (!isImage && !isVideo) {
+        alert("請選擇圖片 (JPG/PNG/GIF/WebP) 或影片 (MP4/WebM) 檔案！");
+        event.target.value = "";
+        return;
+      }
+
+      if (file.size > 25 * 1024 * 1024) {
+        alert("檔案大小請勿超過 25MB！");
+        event.target.value = "";
+        return;
+      }
+
+      pendingMediaFile = file;
+      pendingMediaType = isVideo ? "video" : "image";
+
+      document.getElementById("mediaUrlBox").classList.add("d-none");
+      document.getElementById("btnToggleUrl").classList.remove("active");
+      document.getElementById("mediaUrlInput").value = "";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingMediaDataUrl = e.target.result;
+        const previewContainer = document.getElementById("mediaPreviewContainer");
+        const previewInner = document.getElementById("mediaPreviewInner");
+
+        if (isVideo) {
+          previewInner.innerHTML = `<video class="thread-media-video" src="${pendingMediaDataUrl}" controls playsinline></video>`;
+        } else {
+          previewInner.innerHTML = `<img src="${pendingMediaDataUrl}" class="thread-media-img" alt="上傳預覽">`;
+        }
+        previewContainer.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedMedia() {
+      pendingMediaFile = null;
+      pendingMediaDataUrl = "";
+      pendingMediaType = "";
+      const fileInput = document.getElementById("mediaFileInput");
+      if (fileInput) fileInput.value = "";
+      const urlInput = document.getElementById("mediaUrlInput");
+      if (urlInput) urlInput.value = "";
+      document.getElementById("mediaPreviewContainer").classList.add("d-none");
+      document.getElementById("mediaPreviewInner").innerHTML = "";
+    }
+
+    function togglePollBuilder(forceState) {
+      const box = document.getElementById("pollBuilderBox");
+      const btn = document.getElementById("btnTogglePoll");
+      isPollBuilderOpen = (typeof forceState === "boolean") ? forceState : !isPollBuilderOpen;
+
+      if (isPollBuilderOpen) {
+        box.classList.remove("d-none");
+        btn.classList.add("active");
+        const firstInput = box.querySelector(".poll-opt-input");
+        if (firstInput) firstInput.focus();
+      } else {
+        box.classList.add("d-none");
+        btn.classList.remove("active");
+        box.querySelectorAll(".poll-opt-input").forEach(el => el.value = "");
+      }
+    }
+
+    function addPollOptionInput() {
+      const container = document.getElementById("pollOptionsInputs");
+      const count = container.querySelectorAll(".poll-opt-input").length;
+      if (count >= 4) return;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "form-control form-control-sm light-social-input poll-opt-input";
+      input.placeholder = `選項 ${count + 1}`;
+      input.maxLength = 60;
+      container.appendChild(input);
+
+      if (count + 1 >= 4) {
+        document.getElementById("btnAddPollOption").classList.add("d-none");
+      }
+    }
+
+    function handleCreatePost(e) {
+      e.preventDefault();
+
+      const authorInput = document.getElementById("postAuthorInput").value.trim();
+      const content = document.getElementById("postContentInput").value.trim();
+      let externalUrl = document.getElementById("mediaUrlInput").value.trim();
+
+      // 若未填外部網址欄，但內文貼了 IG / Threads / YouTube 網址，自動提取為貼文媒體附件
+      if (!pendingMediaFile && !externalUrl && content) {
+        const detected = detectEmbeddableUrlFromText(content);
+        if (detected) {
+          externalUrl = detected.url;
+          pendingMediaType = detected.type;
+        }
+      }
+
+      let pollOptions = [];
+      if (isPollBuilderOpen) {
+        document.querySelectorAll(".poll-opt-input").forEach(el => {
+          if (el.value.trim() !== "") pollOptions.push(el.value.trim());
+        });
+        if (pollOptions.length === 1) {
+          alert("發起投票請至少填寫 2 個選項喔！");
+          return;
+        }
+      }
+
+      if (!content && !pendingMediaFile && !externalUrl && pollOptions.length < 2) {
+        alert("請輸入文字內容、貼上 IG / Threads / YouTube 網址、附上照片/影片，或填寫投票選項！");
+        return;
+      }
+
+      if (authorInput) {
+        safeStorageSet("threads_user_nickname", authorInput);
+      }
+
+      const btn = document.getElementById("btnSubmitPost");
+      const spinner = document.getElementById("postSubmitSpinner");
+      const btnText = document.getElementById("postSubmitText");
+      btn.disabled = true;
+      spinner.classList.remove("d-none");
+
+      function finalizePostSubmission(mediaType, mediaSrc) {
+        btnText.textContent = "發布中...";
+        const payload = {
+          author: authorInput,
+          content: content,
+          mediaType: mediaType,
+          mediaSrc: mediaSrc,
+          pollOptions: pollOptions
+        };
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            spinner.classList.add("d-none");
+            btnText.textContent = "發布貼文";
+
+            if (res && res.success) {
+              if (res.feed) {
+                feedPosts = res.feed;
+              }
+              document.getElementById("postContentInput").value = "";
+              document.getElementById("mediaUrlInput").value = "";
+              document.getElementById("mediaUrlBox").classList.add("d-none");
+              document.getElementById("btnToggleUrl").classList.remove("active");
+              clearSelectedMedia();
+              togglePollBuilder(false);
+
+              const modalEl = document.getElementById("createPostModal");
+              const modal = bootstrap.Modal.getInstance(modalEl);
+              if (modal) modal.hide();
+
+              switchMainView("social");
+              renderFeed();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              showToast(`🎉 已以「${res.author}」身分發布貼文！`);
+            } else {
+              alert(res ? res.message : "發布失敗");
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            spinner.classList.add("d-none");
+            btnText.textContent = "發布貼文";
+            alert("發布發生錯誤：" + err.message);
+          })
+          .createThreadPost(payload);
+      }
+
+      if (pendingMediaFile && pendingMediaDataUrl) {
+        btnText.textContent = "上傳媒體中...";
+        google.script.run
+          .withSuccessHandler(function(uploadRes) {
+            if (!uploadRes || !uploadRes.success) {
+              btn.disabled = false;
+              spinner.classList.add("d-none");
+              btnText.textContent = "發布貼文";
+              alert(uploadRes && uploadRes.message ? uploadRes.message : "媒體上傳失敗");
+              return;
+            }
+            finalizePostSubmission(uploadRes.mediaType || pendingMediaType, uploadRes.fileId);
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            spinner.classList.add("d-none");
+            btnText.textContent = "發布貼文";
+            alert("媒體上傳失敗：" + err.message);
+          })
+          .uploadSubmissionImage(pendingMediaDataUrl, pendingMediaFile.name);
+      } else if (externalUrl) {
+        finalizePostSubmission(pendingMediaType || "image", externalUrl);
+      } else {
+        finalizePostSubmission("", "");
+      }
+    }
+
+    function copyPostContent(postId) {
+      const post = feedPosts.find(p => p.postId === postId);
+      if (!post) return;
+
+      let text = "";
+      if (post.type === "quote" && post.quoteData) {
+        const cleanZh = String(post.quoteData.zh || "")
+          .split(/\n+/)[0]
+          .replace(/💬\s*白話文翻譯[:：]?.*$/g, "")
+          .trim();
+        text = `【德典每日心靈充電】\n"${post.quoteData.en}"\n「${cleanZh}」\n— ${post.quoteData.quoteAuthor}`;
+      } else {
+        text = `${post.author}：\n${post.content || ""}${post.mediaSrc && (!post.content || !post.content.includes(post.mediaSrc)) ? "\n" + post.mediaSrc : ""}`;
+      }
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("📋 已複製貼文內容！");
+      });
+    }
+
+    function refreshFeedSilently() {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(latestFeed) {
+            if (Array.isArray(latestFeed)) {
+              feedPosts = latestFeed;
+              updateSocialPostCountBadge();
+              renderFeed();
+            }
+          })
+          .getThreadsFeed();
+      }
+    }
+
+    function extractAvatarSymbol(name, isOfficial) {
+      if (isOfficial) return "⚡";
+      const s = String(name || "").trim();
+      if (!s) return "🦊";
+      const firstCodePoint = Array.from(s)[0];
+      return firstCodePoint || "💬";
+    }
+
+    // 貼文和留言只顯示「月/日」，不顯示幾點幾分 (同事上班時間發文比較不會不好意思)
+    function formatRelativeTime(timeStr) {
+      if (!timeStr) return "";
+      const ms = parseTimeMs(timeStr);
+      if (!ms) {
+        const m = String(timeStr).match(/\d{4}[-\/](\d{1,2})[-\/](\d{1,2})/);
+        return m ? `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}` : "";
+      }
+      const d = new Date(ms);
+      return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getNowFormattedStr() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function escapeRegExp(str) {
+      return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(rawStr) {
+      const escaped = escapeHtml(rawStr);
+      if (!searchQuery) return escaped;
+      const escapedQuery = escapeHtml(searchQuery);
+      if (!escapedQuery) return escaped;
+      const regex = new RegExp(`(${escapeRegExp(escapedQuery)})`, "gi");
+      return escaped.replace(regex, '<mark class="search-highlight">$1</mark>');
+    }
+
+    function formatPostContentText(rawText) {
+      const text = String(rawText || "");
+      const urlRegex = /(https?:\/\/[^\s<]+)/g;
+      const parts = text.split(urlRegex);
+      return parts.map(part => {
+        if (/^https?:\/\/[^\s<]+$/.test(part)) {
+          const safeUrl = escapeAttr(part);
+          return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-primary fw-bold text-decoration-underline">${highlightText(part)}</a>`;
+        }
+        return highlightText(part);
+      }).join("");
+    }
+
+    function buildCollapsibleContentHtml(postId, rawContent) {
+      const text = String(rawContent || "");
+      const MAX_CHARS = 160;
+      const MAX_LINES = 5;
+      const lines = text.split(/\r?\n/);
+      const isLong = text.length > MAX_CHARS || lines.length > MAX_LINES;
+
+      if (!isLong || searchQuery) {
+        return formatPostContentText(text);
+      }
+
+      const isTextExpanded = expandedTextPostIds.has(postId);
+      if (isTextExpanded) {
+        return `${formatPostContentText(text)} <button type="button" class="btn-read-more" onclick="togglePostReadMore('${escapeAttr(postId)}')">收合</button>`;
+      }
+
+      let preview = lines.slice(0, MAX_LINES).join("\n");
+      if (preview.length > MAX_CHARS) {
+        preview = preview.substring(0, MAX_CHARS);
+      }
+      preview = preview.replace(/\s+$/, "");
+
+      return `${formatPostContentText(preview)}...<button type="button" class="btn-read-more" onclick="togglePostReadMore('${escapeAttr(postId)}')">顯示更多</button>`;
+    }
+
+    function togglePostReadMore(postId) {
+      if (expandedTextPostIds.has(postId)) {
+        expandedTextPostIds.delete(postId);
+      } else {
+        expandedTextPostIds.add(postId);
+      }
+      renderFeed();
+    }
+
+    // GitHub Pages 版：先向 GAS 後台拿一次完整資料，再初始化畫面
+    function bootFromApi() {
+      gasApi("getInitialData")
+        .then(function(res) {
+          if (res && Array.isArray(res.history) && res.history.length > 0) {
+            historyList = res.history.slice().reverse();
+          }
+          if (res && Array.isArray(res.foodList) && res.foodList.length > 0) {
+            customFoodData = res.foodList;
+          }
+          if (res && Array.isArray(res.feed)) {
+            feedPosts = res.feed;
+          }
+        })
+        .catch(function(err) {
+          console.error("載入初始資料失敗:", err);
+          var b = document.getElementById("debugErrorBanner");
+          if (b) {
+            b.classList.remove("d-none");
+            b.innerHTML = "<strong>⚠️ 暫時連不上充電站後台</strong><br><small>請重新整理頁面再試一次。(" + escapeHtml(err && err.message) + ")</small>";
+          }
+        })
+        .then(init);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootFromApi);
+    } else {
+      bootFromApi();
+    }
+  </script>
+</body>
+</html>
