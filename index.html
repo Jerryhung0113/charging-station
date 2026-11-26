@@ -3573,6 +3573,17 @@
         };
         document.body.appendChild(script);
       }
+
+      // 保險：3 秒後如果還有 Threads 貼文沒變成預覽框，再請內嵌引擎處理一次
+      clearTimeout(window._threadsRetryTimer);
+      window._threadsRetryTimer = setTimeout(function() {
+        var pending = Array.from(document.querySelectorAll(".threads-box")).some(function(b) {
+          return b.querySelector("blockquote.text-post-media") && !b.querySelector("iframe");
+        });
+        if (pending && window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === "function") {
+          try { window.instgrm.Embeds.process(); } catch (e) {}
+        }
+      }, 3000);
     }
 
     function buildMediaHtml(mediaType, mediaSrc) {
@@ -3634,6 +3645,13 @@
           return `
             <div class="social-embed-box threads-box my-2">
               ${blockquoteHtml}
+              ${(!threadsInfo.isShare && threadsInfo.code) ? `
+              <div class="social-embed-footer" style="border: 1px solid #e2e8f0; border-radius: 12px; margin-top: 6px;">
+                <span>@ ${escapeHtml(userDisplay)}</span>
+                <a href="${escapeAttr(threadsInfo.cleanUrl)}" target="_blank" rel="noopener noreferrer">
+                  在 Threads 開啟原貼文 <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              </div>` : ""}
             </div>
           `;
         }
