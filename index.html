@@ -978,8 +978,9 @@
       .thread-item {
         padding: 16px 16px 14px 16px;
       }
-      /* 手機：Threads / IG 預覽卡往左延伸到頭像下方 (頭像 42 + 間距 14)，用滿整張卡片的寬度 */
-      .thread-main-col > .social-embed-box {
+      /* 手機：Threads / IG 預覽卡、照片、影片、YouTube 都往左延伸到頭像下方 (頭像 42 + 間距 14)，用滿整張卡片的寬度 */
+      .thread-main-col > .social-embed-box,
+      .thread-main-col > .thread-media-box {
         margin-left: -56px;
         position: relative;
         z-index: 1;
