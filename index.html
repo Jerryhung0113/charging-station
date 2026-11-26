@@ -978,6 +978,12 @@
       .thread-item {
         padding: 16px 16px 14px 16px;
       }
+      /* 手機：Threads / IG 預覽卡往左延伸到頭像下方 (頭像 42 + 間距 14)，用滿整張卡片的寬度 */
+      .thread-main-col > .social-embed-box {
+        margin-left: -56px;
+        position: relative;
+        z-index: 1;
+      }
     }
 
     .thread-layout {
@@ -1136,6 +1142,9 @@
       border: none !important;
       margin: 0 auto !important;
       max-width: 100% !important;
+      /* Threads 內嵌程式會幫預覽框設最小寬度，手機上比貼文欄位還寬就會被切掉，這裡強制跟著欄位寬度 */
+      min-width: 0 !important;
+      width: 100% !important;
     }
 
     .threads-fallback-card {
