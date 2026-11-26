@@ -2263,6 +2263,8 @@
     var expandedPostIds = new Set();
     var expandedTextPostIds = new Set();
     var searchQuery = "";
+    var feedNodeCache = {};   // postId -> 目前畫面上的貼文節點
+    var feedHtmlCache = {};   // postId -> 該節點對應的 HTML (用來判斷內容有沒有變)
 
     // 內建隨機趣味稱呼庫
     var CLIENT_FUNNY_NICKNAMES = [
@@ -3286,6 +3288,8 @@
       if (!container) return;
 
       updateSocialPostCountBadge();
+      // 沒在看社群牆時不畫貼文列表，避免一開頁就載入一堆 Threads / IG 預覽 (會被 Meta 限流)
+      if (currentMainView !== "social") return;
       const sorted = getSortedPosts();
 
       if (banner) {
@@ -3302,6 +3306,9 @@
       }
 
       if (sorted.length === 0) {
+        container.removeAttribute("data-feed-mode");
+        feedNodeCache = {};
+        feedHtmlCache = {};
         if (searchQuery) {
           container.innerHTML = `
             <div class="card card-glass text-center py-5">
@@ -3325,8 +3332,60 @@
         return;
       }
 
-      container.innerHTML = sorted.map(post => buildPostHtml(post)).join("");
-      triggerEmbedScripts();
+      // 只重畫「內容有變」的貼文，其他貼文原封不動。
+      // 以前每按一次讚 / 留言 / 切回視窗就整個列表重畫，所有 Threads 預覽都會重新向 Meta 要一次，
+      // 次數太多就會被 Meta 暫時封鎖 (HTTP 429)，預覽卡就全部消失。
+      if (container.getAttribute("data-feed-mode") !== "list") {
+        container.innerHTML = "";
+        container.setAttribute("data-feed-mode", "list");
+        feedNodeCache = {};
+        feedHtmlCache = {};
+      }
+
+      let needEmbed = false;
+      const keptNodes = [];
+      const keptKeys = {};
+      let prevNode = null;
+
+      sorted.forEach(post => {
+        const key = post.postId;
+        const html = buildPostHtml(post);
+        let node = feedNodeCache[key];
+
+        if (!node || !node.isConnected || feedHtmlCache[key] !== html) {
+          const temp = document.createElement("div");
+          temp.innerHTML = html.trim();
+          const fresh = temp.firstElementChild;
+          if (node && node.isConnected) node.replaceWith(fresh);
+          node = fresh;
+          feedNodeCache[key] = node;
+          feedHtmlCache[key] = html;
+          if (/social-embed-box/.test(html)) needEmbed = true;
+        }
+
+        const expected = prevNode ? prevNode.nextElementSibling : container.firstElementChild;
+        if (expected !== node) {
+          let moved = false;
+          if (node.isConnected && typeof container.moveBefore === "function") {
+            // 新版 Chrome 可以搬動節點而不讓裡面的預覽框重新載入
+            try { container.moveBefore(node, expected); moved = true; } catch (e) {}
+          }
+          if (!moved) container.insertBefore(node, expected);
+        }
+
+        prevNode = node;
+        keptNodes.push(node);
+        keptKeys[key] = true;
+      });
+
+      Array.from(container.children).forEach(el => {
+        if (keptNodes.indexOf(el) < 0) el.remove();
+      });
+      Object.keys(feedNodeCache).forEach(k => {
+        if (!keptKeys[k]) { delete feedNodeCache[k]; delete feedHtmlCache[k]; }
+      });
+
+      if (needEmbed) triggerEmbedScripts();
     }
 
     function buildPostHtml(post) {
