@@ -1489,6 +1489,52 @@
       white-space: pre-line;
     }
 
+    .fact-spot-photo-box {
+      position: relative;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #e2e8f0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .fact-spot-photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .fact-spot-photo-caption {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .fact-spot-photo-caption:empty { display: none; }
+
+    .fact-spot-photo-tag {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .fact-spot-photo-tag:empty { display: none; }
+
     .fact-source {
       margin-top: 14px;
       padding-top: 10px;
@@ -1584,6 +1630,46 @@
       }
     });
 
+    // 1.5 放假日判斷：週末 + 台灣國定假日顯示「今天放假」，補班日照常倒數
+    //     資料來源與後台相同 (人事行政總處辦公日曆的開源整理版)，讀到後會存在瀏覽器裡 7 天，不用每次開頁都下載
+    window.__twDayOffMap = null; // { "yyyymmdd": { type: "off" | "work", name: "名稱" } }
+    window.getTodayOffText = function(now) {
+      var d = now || new Date();
+      var key = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      var info = window.__twDayOffMap ? window.__twDayOffMap[key] : null;
+      var isWeekend = (d.getDay() === 0 || d.getDay() === 6);
+      if (info && info.type === 'work') return '';                                   // 補班日：照常倒數
+      if (info && info.type === 'off') return '🏖️ 今天' + (info.name || '放假') + '，好好充電！';
+      if (isWeekend) return '🏖️ 今天放假，好好充電！';
+      return '';
+    };
+    (function() {
+      try {
+        var year = new Date().getFullYear();
+        var storeKey = 'tw_calendar_' + year;
+        var saved = null;
+        try { saved = JSON.parse(window.localStorage.getItem(storeKey) || 'null'); } catch (e) {}
+        if (saved && saved.map) window.__twDayOffMap = saved.map;
+        var fresh = saved && saved.at && (Date.now() - saved.at < 7 * 24 * 60 * 60 * 1000);
+        if (fresh) return;
+        fetch('https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/' + year + '.json')
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(list) {
+            if (!Array.isArray(list) || list.length < 300) return;
+            var map = {};
+            list.forEach(function(x) {
+              var weekend = (x.week === '六' || x.week === '日');
+              var name = String(x.description || '').trim();
+              if (x.isHoliday === true && !weekend) map[x.date] = { type: 'off', name: name };
+              else if (x.isHoliday === false && weekend) map[x.date] = { type: 'work', name: name };
+            });
+            window.__twDayOffMap = map;
+            try { window.localStorage.setItem(storeKey, JSON.stringify({ at: Date.now(), map: map })); } catch (e) {}
+          })
+          .catch(function() {});
+      } catch (e) {}
+    })();
+
     // 2. 核心保底函式：確保倒數、切換分頁、開關彈窗在任何情況下 100% 立即生效
     (function() {
       function tick() {
@@ -1591,8 +1677,8 @@
           var now = new Date();
           var box = document.querySelector('.off-work-countdown');
           if (!box) return;
-          var day = now.getDay();
-          if (day === 0 || day === 6) { box.innerHTML = '🏖️ 今天放假，好好充電！'; return; }
+          var offText = window.getTodayOffText ? window.getTodayOffText(now) : '';
+          if (offText) { box.textContent = offText; return; }
           var startWork = new Date(); startWork.setHours(9, 0, 0, 0);
           var offWork = new Date(); offWork.setHours(18, 0, 0, 0);
           if (now < startWork) { box.innerHTML = '☀️ 準備上班'; return; }
@@ -1715,7 +1801,7 @@
         </div>
 
         <!-- 置中副標題 -->
-        <p class="sub-title mb-0">每天 09:00 準時更新 ｜ 看則奇葩真新聞笑一下，下班記得打卡！✨</p>
+        <p class="sub-title mb-0">每天 09:00 準時更新 ｜ 每天帶你認識世界的一個角落，下班記得打卡！✨</p>
 
         <!-- 頂部雙主分頁切換 (⚡ 每日充電站 / 💬 同事社群牆) -->
         <div>
@@ -1777,14 +1863,14 @@
         <div id="layoutContainer" class="fade-in">
           <div id="rowWrapper" class="row g-4 align-items-start">
             
-            <!-- 左側欄：今日奇葩真新聞 (中英雙語 + 吐槽 + 原文連結) -->
+            <!-- 左側欄：今日世界景點 (照片 + 中文介紹 + 維基百科連結)；舊日期的奇葩真新聞照原樣顯示 -->
             <div id="leftCol" class="col-lg-6">
               
-              <!-- 1. 今日奇葩真新聞卡片 -->
+              <!-- 1. 今日世界景點卡片 -->
               <div class="card card-glass p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <span class="badge-pill badge-fact">
-                    <span id="factBadgeIcon" class="me-1">🤪</span><span id="factBadgeText">今日奇葩真新聞</span>
+                    <span id="factBadgeIcon" class="me-1">🌍</span><span id="factBadgeText">這個世界很大</span>
                   </span>
                   <div class="d-inline-flex align-items-center gap-2">
                     <button id="btnLikeFact" class="like-btn" onclick="handleLike('fact')">
@@ -1796,15 +1882,22 @@
                   </div>
                 </div>
                 
-                <!-- 英文奇聞短摘 -->
+                <!-- 景點照片 (只有景點日才顯示，點一下進入純享美景) -->
+                <div id="factSpotPhotoBox" class="fact-spot-photo-box d-none" onclick="toggleZenMode(true)" title="點一下看全螢幕美景">
+                  <img id="factSpotPhoto" class="fact-spot-photo" alt="今日主題照片">
+                  <span id="factSpotPhotoTag" class="fact-spot-photo-tag"></span>
+                  <span id="factSpotPhotoCaption" class="fact-spot-photo-caption"></span>
+                </div>
+
+                <!-- 英文短摘 (舊的奇葩真新聞才顯示) -->
                 <div id="factEnBox">
                   <div id="factTitleEn" class="fact-section-title text-dark">載入中...</div>
                   <div id="factDescEn" class="fact-section-body mb-2">載入中...</div>
                 </div>
                 
-                <hr class="my-3 opacity-25">
+                <hr id="factDivider" class="my-3 opacity-25">
                 
-                <!-- 中文幽默改寫 + 吐槽 -->
+                <!-- 中文內容 + 重點框 -->
                 <div id="factZhBox">
                   <div id="factTitleZh" class="fact-section-title text-dark">載入中...</div>
                   <div id="factDescZh" class="fact-section-body">載入中...</div>
@@ -1813,7 +1906,8 @@
 
                 <!-- 新聞原文連結 -->
                 <div id="factSourceBox" class="fact-source d-none">
-                  🔗 新聞原文：<a id="factSourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+                  <span id="factSourcePrefix">🔗 新聞原文：</span><a id="factSourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+                  <span id="factPhotoCredit" class="d-none">　📷 照片：<a id="factPhotoCreditLink" href="#" target="_blank" rel="noopener noreferrer"></a></span>
                 </div>
               </div>
 
@@ -2310,11 +2404,10 @@
       if (!countdownEl && !countdownBox) return;
       if (!countdownBox) return;
 
-      const day = now.getDay(); // 0=星期日, 6=星期六
-
-      // 週末
-      if (day === 0 || day === 6) {
-        countdownBox.innerHTML = "🏖️ 今天放假，好好充電！";
+      // 週末與國定假日 (補班日照常倒數)
+      const offText = window.getTodayOffText ? window.getTodayOffText(now) : "";
+      if (offText) {
+        countdownBox.textContent = offText;
         return;
       }
 
@@ -2558,7 +2651,8 @@
       const locBadge = document.getElementById("locationBadge");
 
       if (bgUrl) {
-        wallpaperLayer.style.backgroundImage = `url('${bgUrl}')`;
+        // 網址用雙引號包住並處理特殊字元 (維基百科的檔名可能含有單引號或括號)
+        wallpaperLayer.style.backgroundImage = `url("${String(bgUrl).replace(/"/g, "%22")}")`;
         wallpaperLayer.classList.add("has-image");
         overlayLayer.classList.add("has-image");
         btnZen.classList.remove("d-none");
@@ -2610,7 +2704,7 @@
         const roastLines = [];
         restLines.forEach(line => {
           const trimmed = line.trim();
-          if (/^💬\s*(充電站)?吐槽[:：]?/.test(trimmed)) {
+          if (/^(💬\s*(充電站)?吐槽|✨\s*(旅遊小提醒|小知識))[:：]?/.test(trimmed)) {
             roastLines.push(trimmed);
           } else {
             bodyLines.push(line);
@@ -2637,6 +2731,28 @@
 
       // 分類標籤與新聞來源
       applyFactMeta(data);
+
+      // 景點日：顯示照片、隱藏英文區塊；舊的奇葩真新聞維持原本中英對照
+      const isSpot = isWorldCategory(data.factCategory);
+      const photoBox = document.getElementById("factSpotPhotoBox");
+      const photoImg = document.getElementById("factSpotPhoto");
+      const photoCap = document.getElementById("factSpotPhotoCaption");
+      const enBox = document.getElementById("factEnBox");
+      const divider = document.getElementById("factDivider");
+      if (photoBox && photoImg) {
+        if (isSpot && bgUrl) {
+          if (photoImg.getAttribute("src") !== bgUrl) photoImg.setAttribute("src", bgUrl);
+          if (photoCap) photoCap.textContent = bgTitle ? "📍 " + bgTitle : "";
+          const photoTag = document.getElementById("factSpotPhotoTag");
+          const cat = String(data.factCategory || "").trim();
+          if (photoTag) photoTag.textContent = (WORLD_CATEGORY_ICONS[cat] || "🌍") + " " + cat;
+          photoBox.classList.remove("d-none");
+        } else {
+          photoBox.classList.add("d-none");
+        }
+      }
+      if (enBox) enBox.classList.toggle("d-none", isSpot);
+      if (divider) divider.classList.toggle("d-none", isSpot);
 
       document.getElementById("quoteEn").textContent = `“${data.quoteEn}”`;
       const rawQuoteZh = String(data.quoteZh || "").replace(/\\n/g, '\n').trim();
@@ -2862,7 +2978,14 @@
     }
 
     // 🤪 今日奇葩真新聞 / 歷史知識：分類標籤 + 新聞原文連結
+    // 「這個世界很大」的五種主題
+    var WORLD_CATEGORY_ICONS = { "景點": "🗺️", "國家": "🌏", "城市": "🏙️", "節慶": "🎉", "美食": "🍜" };
+    function isWorldCategory(category) {
+      return Object.prototype.hasOwnProperty.call(WORLD_CATEGORY_ICONS, String(category || "").trim());
+    }
+
     var FACT_CATEGORY_ICONS = {
+      "景點": "🗺️",
       "奇葩": "🤪",
       "奇聞": "🤪",
       "科技": "💻",
@@ -2883,9 +3006,10 @@
       if (sourceUrl && !sourceTitle) {
         try { sourceTitle = new URL(sourceUrl).hostname.replace(/^www\./, ""); } catch (e) { sourceTitle = "外媒原文"; }
       }
+      const isWorld = isWorldCategory(category);
       return {
-        icon: icon,
-        label: category ? (category.indexOf("今日") === 0 ? category : `今日${category}`) : "今日充電知識",
+        icon: isWorld ? "🌍" : icon,
+        label: isWorld ? "這個世界很大" : (category ? (category.indexOf("今日") === 0 ? category : `今日${category}`) : "今日充電知識"),
         sourceUrl: sourceUrl,
         sourceTitle: sourceTitle
       };
@@ -2897,6 +3021,22 @@
       const textEl = document.getElementById("factBadgeText");
       const box = document.getElementById("factSourceBox");
       const link = document.getElementById("factSourceLink");
+      const prefix = document.getElementById("factSourcePrefix");
+      const isSpotMeta = isWorldCategory(data && data.factCategory);
+      if (prefix) prefix.textContent = isSpotMeta ? "📖 延伸閱讀：" : "🔗 新聞原文：";
+      const creditBox = document.getElementById("factPhotoCredit");
+      const creditLink = document.getElementById("factPhotoCreditLink");
+      const creditText = String((data && data.photoCredit) || "").trim();
+      const creditUrl = String((data && data.photoCreditUrl) || "").trim();
+      if (creditBox && creditLink) {
+        if (isSpotMeta && creditText && /^https?:\/\//i.test(creditUrl)) {
+          creditLink.textContent = creditText;
+          creditLink.href = creditUrl;
+          creditBox.classList.remove("d-none");
+        } else {
+          creditBox.classList.add("d-none");
+        }
+      }
       if (iconEl) iconEl.textContent = meta.icon;
       if (textEl) textEl.textContent = meta.label;
       if (box && link) {
