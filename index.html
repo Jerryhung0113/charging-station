@@ -1489,6 +1489,37 @@
       white-space: pre-line;
     }
 
+    .fact-spot-photo-box {
+      position: relative;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #e2e8f0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .fact-spot-photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .fact-spot-photo-caption {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .fact-spot-photo-caption:empty { display: none; }
+
     .fact-source {
       margin-top: 14px;
       padding-top: 10px;
@@ -1715,7 +1746,7 @@
         </div>
 
         <!-- 置中副標題 -->
-        <p class="sub-title mb-0">每天 09:00 準時更新 ｜ 看則奇葩真新聞笑一下，下班記得打卡！✨</p>
+        <p class="sub-title mb-0">每天 09:00 準時更新 ｜ 每天帶你看一個世界景點，下班記得打卡！✨</p>
 
         <!-- 頂部雙主分頁切換 (⚡ 每日充電站 / 💬 同事社群牆) -->
         <div>
@@ -1777,14 +1808,14 @@
         <div id="layoutContainer" class="fade-in">
           <div id="rowWrapper" class="row g-4 align-items-start">
             
-            <!-- 左側欄：今日奇葩真新聞 (中英雙語 + 吐槽 + 原文連結) -->
+            <!-- 左側欄：今日世界景點 (照片 + 中文介紹 + 維基百科連結)；舊日期的奇葩真新聞照原樣顯示 -->
             <div id="leftCol" class="col-lg-6">
               
-              <!-- 1. 今日奇葩真新聞卡片 -->
+              <!-- 1. 今日世界景點卡片 -->
               <div class="card card-glass p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <span class="badge-pill badge-fact">
-                    <span id="factBadgeIcon" class="me-1">🤪</span><span id="factBadgeText">今日奇葩真新聞</span>
+                    <span id="factBadgeIcon" class="me-1">🗺️</span><span id="factBadgeText">今日景點</span>
                   </span>
                   <div class="d-inline-flex align-items-center gap-2">
                     <button id="btnLikeFact" class="like-btn" onclick="handleLike('fact')">
@@ -1796,15 +1827,21 @@
                   </div>
                 </div>
                 
-                <!-- 英文奇聞短摘 -->
+                <!-- 景點照片 (只有景點日才顯示，點一下進入純享美景) -->
+                <div id="factSpotPhotoBox" class="fact-spot-photo-box d-none" onclick="toggleZenMode(true)" title="點一下看全螢幕美景">
+                  <img id="factSpotPhoto" class="fact-spot-photo" alt="今日景點照片">
+                  <span id="factSpotPhotoCaption" class="fact-spot-photo-caption"></span>
+                </div>
+
+                <!-- 英文短摘 (舊的奇葩真新聞才顯示) -->
                 <div id="factEnBox">
                   <div id="factTitleEn" class="fact-section-title text-dark">載入中...</div>
                   <div id="factDescEn" class="fact-section-body mb-2">載入中...</div>
                 </div>
                 
-                <hr class="my-3 opacity-25">
+                <hr id="factDivider" class="my-3 opacity-25">
                 
-                <!-- 中文幽默改寫 + 吐槽 -->
+                <!-- 中文內容 + 重點框 -->
                 <div id="factZhBox">
                   <div id="factTitleZh" class="fact-section-title text-dark">載入中...</div>
                   <div id="factDescZh" class="fact-section-body">載入中...</div>
@@ -1813,7 +1850,7 @@
 
                 <!-- 新聞原文連結 -->
                 <div id="factSourceBox" class="fact-source d-none">
-                  🔗 新聞原文：<a id="factSourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+                  <span id="factSourcePrefix">🔗 新聞原文：</span><a id="factSourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
                 </div>
               </div>
 
@@ -2558,7 +2595,8 @@
       const locBadge = document.getElementById("locationBadge");
 
       if (bgUrl) {
-        wallpaperLayer.style.backgroundImage = `url('${bgUrl}')`;
+        // 網址用雙引號包住並處理特殊字元 (維基百科的檔名可能含有單引號或括號)
+        wallpaperLayer.style.backgroundImage = `url("${String(bgUrl).replace(/"/g, "%22")}")`;
         wallpaperLayer.classList.add("has-image");
         overlayLayer.classList.add("has-image");
         btnZen.classList.remove("d-none");
@@ -2610,7 +2648,7 @@
         const roastLines = [];
         restLines.forEach(line => {
           const trimmed = line.trim();
-          if (/^💬\s*(充電站)?吐槽[:：]?/.test(trimmed)) {
+          if (/^(💬\s*(充電站)?吐槽|✨\s*旅遊小提醒)[:：]?/.test(trimmed)) {
             roastLines.push(trimmed);
           } else {
             bodyLines.push(line);
@@ -2637,6 +2675,25 @@
 
       // 分類標籤與新聞來源
       applyFactMeta(data);
+
+      // 景點日：顯示照片、隱藏英文區塊；舊的奇葩真新聞維持原本中英對照
+      const isSpot = String(data.factCategory || "").indexOf("景點") >= 0;
+      const photoBox = document.getElementById("factSpotPhotoBox");
+      const photoImg = document.getElementById("factSpotPhoto");
+      const photoCap = document.getElementById("factSpotPhotoCaption");
+      const enBox = document.getElementById("factEnBox");
+      const divider = document.getElementById("factDivider");
+      if (photoBox && photoImg) {
+        if (isSpot && bgUrl) {
+          if (photoImg.getAttribute("src") !== bgUrl) photoImg.setAttribute("src", bgUrl);
+          if (photoCap) photoCap.textContent = bgTitle ? "📍 " + bgTitle : "";
+          photoBox.classList.remove("d-none");
+        } else {
+          photoBox.classList.add("d-none");
+        }
+      }
+      if (enBox) enBox.classList.toggle("d-none", isSpot);
+      if (divider) divider.classList.toggle("d-none", isSpot);
 
       document.getElementById("quoteEn").textContent = `“${data.quoteEn}”`;
       const rawQuoteZh = String(data.quoteZh || "").replace(/\\n/g, '\n').trim();
@@ -2863,6 +2920,7 @@
 
     // 🤪 今日奇葩真新聞 / 歷史知識：分類標籤 + 新聞原文連結
     var FACT_CATEGORY_ICONS = {
+      "景點": "🗺️",
       "奇葩": "🤪",
       "奇聞": "🤪",
       "科技": "💻",
@@ -2897,6 +2955,9 @@
       const textEl = document.getElementById("factBadgeText");
       const box = document.getElementById("factSourceBox");
       const link = document.getElementById("factSourceLink");
+      const prefix = document.getElementById("factSourcePrefix");
+      const isSpotMeta = String((data && data.factCategory) || "").indexOf("景點") >= 0;
+      if (prefix) prefix.textContent = isSpotMeta ? "📖 延伸閱讀：" : "🔗 新聞原文：";
       if (iconEl) iconEl.textContent = meta.icon;
       if (textEl) textEl.textContent = meta.label;
       if (box && link) {
