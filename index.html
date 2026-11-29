@@ -1129,6 +1129,18 @@
       background: transparent;
     }
 
+    /* Threads 預覽「滑到才載入」前的佔位框 */
+    .threads-lazy {
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      background: rgba(241, 245, 249, 0.7);
+      border-radius: 16px;
+    }
+
     .threads-box blockquote.text-post-media,
     .threads-box blockquote.threads-post {
       margin: 0 !important;
@@ -3764,7 +3776,62 @@
       }
     });
 
+    // Threads 預覽「滑到才載入」：佔位框快進到畫面時，才換成真正的 Threads 內嵌貼文。
+    // 目的是減少連到 Threads 的次數，避免同一條網路短時間載入太多次被 Threads 暫時擋掉 (HTTP 429)
+    var _threadsLazyObserver = null;
+    var _threadsLazyKickTimer = null;
+
+    function activateThreadsLazy(el) {
+      if (!el || !el.parentNode) return;
+      var url = el.getAttribute("data-threads-permalink");
+      if (!url) return;
+      var bq = document.createElement("blockquote");
+      bq.className = "text-post-media";
+      bq.setAttribute("data-text-post-permalink", url);
+      bq.setAttribute("data-text-post-version", "0");
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      bq.appendChild(a);
+      el.parentNode.replaceChild(bq, el);
+      // 同一批進到畫面的貼文只請內嵌引擎處理一次
+      clearTimeout(_threadsLazyKickTimer);
+      _threadsLazyKickTimer = setTimeout(processEmbedScripts, 50);
+    }
+
+    function observeThreadsLazy() {
+      var pending = document.querySelectorAll(".threads-lazy");
+      if (!pending.length) return;
+      if (!("IntersectionObserver" in window)) {
+        // 很舊的瀏覽器沒有偵測功能：維持原本做法，全部直接載入
+        Array.prototype.forEach.call(pending, activateThreadsLazy);
+        return;
+      }
+      if (!_threadsLazyObserver) {
+        _threadsLazyObserver = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (!entry.isIntersecting) return;
+            _threadsLazyObserver.unobserve(entry.target);
+            activateThreadsLazy(entry.target);
+          });
+        }, { rootMargin: "50% 0px" }); // 離畫面還有半個螢幕就先開始載
+      }
+      Array.prototype.forEach.call(pending, function(el) {
+        if (el.getAttribute("data-lazy-watched")) return;
+        el.setAttribute("data-lazy-watched", "1");
+        _threadsLazyObserver.observe(el);
+      });
+    }
+
     function triggerEmbedScripts() {
+      // 先把新出現的 Threads 佔位框交給偵測器盯著；真正的載入等它們進到畫面才做
+      observeThreadsLazy();
+      if (!document.querySelector(".threads-box blockquote.text-post-media")) return;
+      processEmbedScripts();
+    }
+
+    function processEmbedScripts() {
       if (window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === "function") {
         try {
           window.instgrm.Embeds.process();
@@ -3832,13 +3899,7 @@
         if (threadsInfo) {
           const userDisplay = threadsInfo.user ? ("@" + threadsInfo.user) : "Threads 串文";
           const blockquoteHtml = (!threadsInfo.isShare && threadsInfo.code)
-            ? `<blockquote
-                class="text-post-media"
-                data-text-post-permalink="${escapeAttr(threadsInfo.cleanUrl)}"
-                data-text-post-version="0"
-              >
-                <a href="${escapeAttr(threadsInfo.cleanUrl)}" target="_blank" rel="noopener noreferrer"></a>
-              </blockquote>`
+            ? `<div class="threads-lazy" data-threads-permalink="${escapeAttr(threadsInfo.cleanUrl)}">Threads 預覽載入中…</div>`
             : `<div class="threads-fallback-card p-3 d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-2">
                   <span style="display:inline-flex; width:36px; height:36px; border-radius:50%; background:#000000; color:#ffffff; align-items:center; justify-content:center; font-weight:900; font-size:1.15rem;">@</span>
