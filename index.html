@@ -4287,13 +4287,65 @@
 
       if (detected) {
         pendingMediaType = detected.type;
-        previewInner.innerHTML = buildMediaHtml(detected.type, detected.url);
-        previewContainer.classList.remove("d-none");
-        triggerEmbedScripts();
+        renderMediaPreview(detected.type, detected.url);
       } else {
+        clearTimeout(_mediaPreviewTimer);
+        _mediaPreviewKey = "";
         previewContainer.classList.add("d-none");
         previewInner.innerHTML = "";
         pendingMediaType = "";
+      }
+    }
+
+    // 發文框的預覽：網址沒變就不重畫 (避免打字時預覽一直重新載入)；
+    // Threads 分享短網址會先請後台還原成正式貼文網址，再顯示真正的預覽
+    var _mediaPreviewKey = "";
+    var _mediaPreviewTimer = null;
+    var _threadsShareResolved = {};
+
+    function renderMediaPreview(type, url) {
+      const previewContainer = document.getElementById("mediaPreviewContainer");
+      const previewInner = document.getElementById("mediaPreviewInner");
+      const key = type + "|" + url;
+      if (key === _mediaPreviewKey && previewInner.innerHTML.trim() !== "") return;
+      _mediaPreviewKey = key;
+      clearTimeout(_mediaPreviewTimer);
+      previewContainer.classList.remove("d-none");
+
+      const show = function(showType, showUrl) {
+        if (_mediaPreviewKey !== key) return;
+        previewInner.innerHTML = buildMediaHtml(showType, showUrl);
+        triggerEmbedScripts();
+      };
+
+      const isThreadsShare = (type === "threads") && /threads\.(?:net|com)\/share\//i.test(url);
+      if (isThreadsShare) {
+        if (_threadsShareResolved[url]) { show("threads", _threadsShareResolved[url]); return; }
+        previewInner.innerHTML = '<div class="text-muted small p-3 text-center">⏳ 正在讀取 Threads 貼文預覽…</div>';
+        _mediaPreviewTimer = setTimeout(function() {
+          gasApi("resolveThreadsUrl", { url: url })
+            .then(function(res) {
+              if (res && res.url) {
+                _threadsShareResolved[url] = res.url;
+                show("threads", res.url);
+              } else {
+                show(type, url);
+              }
+            })
+            .catch(function() { show(type, url); });
+        }, 600);
+        return;
+      }
+
+      const isEmbed = (type === "threads" || type === "instagram" || type === "youtube");
+      if (isEmbed) {
+        // 稍等一下再載入，使用者還在打網址時不會每打一個字就載入一次
+        if (previewInner.innerHTML.trim() === "") {
+          previewInner.innerHTML = '<div class="text-muted small p-3 text-center">⏳ 正在讀取預覽…</div>';
+        }
+        _mediaPreviewTimer = setTimeout(function() { show(type, url); }, 400);
+      } else {
+        show(type, url);
       }
     }
 
@@ -4303,6 +4355,8 @@
       const previewInner = document.getElementById("mediaPreviewInner");
 
       if (!url) {
+        clearTimeout(_mediaPreviewTimer);
+        _mediaPreviewKey = "";
         previewContainer.classList.add("d-none");
         previewInner.innerHTML = "";
         pendingMediaType = "";
@@ -4324,9 +4378,7 @@
         pendingMediaType = "link";
       }
 
-      previewInner.innerHTML = buildMediaHtml(pendingMediaType, url);
-      previewContainer.classList.remove("d-none");
-      triggerEmbedScripts();
+      renderMediaPreview(pendingMediaType, url);
     }
 
     function handleMediaFileSelect(event) {
@@ -4378,6 +4430,8 @@
       if (fileInput) fileInput.value = "";
       const urlInput = document.getElementById("mediaUrlInput");
       if (urlInput) urlInput.value = "";
+      clearTimeout(_mediaPreviewTimer);
+      _mediaPreviewKey = "";
       document.getElementById("mediaPreviewContainer").classList.add("d-none");
       document.getElementById("mediaPreviewInner").innerHTML = "";
     }
